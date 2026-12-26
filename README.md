@@ -141,22 +141,16 @@ E2E smoke test (with the app running; needs `npm i -D playwright && npx playwrig
 BASE_URL=http://localhost:3000 npm run e2e
 ```
 
-## Deploy (Render) — current deployment
-
-Live service: **https://tradeos-4ie7.onrender.com** (Render web service `tradeos`, Singapore, free plan, auto-deploys from `claude/tradeos-trading-platform-ug65tp`).
-
-- Build: `npm ci --include=dev && npm run build` · Start: `npx next start -H 0.0.0.0 -p $PORT`
-- Set on Render: `NODE_VERSION`, `NEXT_PUBLIC_APP_URL`, `DATABASE_URL`, `TOKEN_ENCRYPTION_KEY`, `CRON_SECRET`, `GROQ_MODEL`
-- Add in the Render dashboard (Environment): `KITE_API_KEY`, `KITE_API_SECRET`, `GROQ_API_KEY`, optional `RESEND_API_KEY` / `REPORT_FROM_EMAIL`. `NEXT_PUBLIC_*` changes need a rebuild.
-- Daily collection & keep-warm: a Neon Function (`scheduler`, source in `db/scheduler/index.mjs`) with schedule triggers — sync at 13:00, 15:50 and 23:00 IST and a keep-warm ping every 10 min 08:50–16:30 IST (Mon–Fri). It calls `/api/cron/sync` with `CRON_SECRET`; runs are deduplicated in the database (10-minute window). The app also syncs automatically when you open it (throttled).
-- Free instances sleep after ~15 min idle outside the keep-warm window; the first request after that takes up to a minute.
-
 ## Deploy (Vercel)
 
-1. Import the repo in Vercel and add all env vars (Production + Preview). Set `NEXT_PUBLIC_APP_URL` to the production URL.
-2. Deploy. `vercel.json` registers the cron, and Vercel sends `Authorization: Bearer $CRON_SECRET`.
-3. Update the Kite redirect/postback URLs to the production domain.
-4. Backups: Neon keeps point-in-time history (6 h on the free plan; raise it on paid plans). Raw executions are preserved, so analytics can always be rebuilt.
+The live service is the Vercel project `tradeos`. Functions run in Singapore (`sin1`), next to the database.
+
+1. Set these for Production only, so that previews never touch the live database: `NEXT_PUBLIC_APP_URL` (the production URL), `DATABASE_URL`, `TOKEN_ENCRYPTION_KEY`, `CRON_SECRET`, `GROQ_MODEL`. Optional: `GROQ_API_KEY`, `RESEND_API_KEY`, `REPORT_FROM_EMAIL`, and `KITE_API_KEY` / `KITE_API_SECRET` for a server-wide Kite app. Each user can also save their own Kite app on the Zerodha page. Changing `NEXT_PUBLIC_*` or `DATABASE_URL` needs a new build.
+2. Deployment protection must leave the production domain public (Standard Protection). Otherwise Zerodha postbacks and scheduled syncs are blocked.
+3. Point the redirect and postback URLs of the Kite app to the production domain. The Zerodha page shows both.
+4. Daily collection: `vercel.json` registers a cron at 16:45 IST, Mon–Fri. A Neon Function (`scheduler`, source in `db/scheduler/index.mjs`) also calls `/api/cron/sync` at 13:00, 15:50 and 23:00 IST with `CRON_SECRET`. Its `APP_URL` must be the production URL. Runs are deduplicated in the database (10-minute window), and the app also syncs when you open it (throttled).
+5. Changing `TOKEN_ENCRYPTION_KEY` makes saved Kite app secrets, Zerodha sessions and TOTP enrolments unreadable.
+6. Backups: Neon keeps point-in-time history (6 h on the free plan). Raw executions are preserved, so analytics can always be rebuilt.
 
 ## Security summary
 
