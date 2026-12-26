@@ -43,13 +43,14 @@ with a deterministic engine, and reviews trades with evidence-based AI.
 ```
 src/
   app/
-    (app)/            overview, journal, journal/trade (?key=), analytics, replay, intelligence,
+    (app)/            home, journal (daily), trades, journal/trade (?key=), analytics, replay, intelligence,
                       risk, reports, broker, data-quality, settings
     api/              broker/zerodha/{login,callback,sync,disconnect,postback}, cron/sync,
-                      import/csv, journal(+attachments), reviews/[key], coach, market/candles,
+                      import/csv, journal(+attachments), daily, reviews/[key], coach, market/candles,
                       reports/weekly, risk, preferences, notifications, demo
     login/, login/mfa, auth/callback
-  components/         ui primitives, shell (sidebar, bottom dock, top bar), charts, dashboard,
+  components/         ui primitives, shell (sidebar, bottom dock, top bar), charts, home, daily,
+                      patterns, dashboard,
                       journal, intelligence, replay, risk, broker, reports, settings
   lib/
     engine/           types, time (IST), fees, reconstruct, metrics, risk, weekly  ← deterministic core
@@ -67,9 +68,11 @@ tests/                vitest suites + fixtures       e2e/smoke.mjs (demo) · e2e
 
 ## Database setup (Neon)
 
-The database is a Neon Postgres project named **tradeos** (`round-poetry-43359288`, AWS Singapore). It contains 25 tables: the 22 required tables, plus `users`, `sessions` and `broker_secrets`. The app talks to it over HTTPS with `@neondatabase/serverless`.
+The database is a Neon Postgres project named **tradeos** (`round-poetry-43359288`, AWS Singapore). It contains 28 tables, all listed in `db/schema.sql`. The app talks to it over HTTPS with `@neondatabase/serverless`.
 
 To recreate the schema on a new database, run `db/schema.sql` once (Neon SQL editor or `psql "$DATABASE_URL" -f db/schema.sql`).
+
+To update an existing database, run the newer files in `db/migrations/`. `003_daily_journal.sql` adds the table behind the daily journal. Until it runs, the rest of the app works and the journal page says that it has no storage.
 
 Data isolation is enforced in application code: every query on user-owned tables filters by the authenticated user's id. `e2e/live.mjs` verifies that a second user cannot read or modify the first user's trades, journal, reviews or candles. Screenshots are stored in Postgres (`journal_attachments.data`, max 5 MB, image type verified by magic bytes).
 

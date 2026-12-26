@@ -75,9 +75,9 @@ export function JournalEditor({ tradeKey, initial, strategies, mode, attachments
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <Provenance kind="user" />
-        {mode === "demo" && <span className="text-[11px] text-text-3">Demo: saved in this browser only</span>}
+        {mode === "demo" && <span className="text-xs text-text-3">Demo: saved in this browser only</span>}
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="block">
           <Label>Strategy</Label>
           <Input list="strategies" value={j.strategy ?? ""} onChange={(e) => set("strategy", e.target.value || null)} placeholder="e.g. VWAP Pullback" maxLength={80} />
@@ -122,7 +122,7 @@ export function JournalEditor({ tradeKey, initial, strategies, mode, attachments
           })}
         </div>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="block">
           <Label>Emotional state</Label>
           <Select value={j.emotionalState ?? ""} onChange={(e) => set("emotionalState", e.target.value || null)}>
@@ -157,7 +157,7 @@ export function JournalEditor({ tradeKey, initial, strategies, mode, attachments
         <Label>Screenshots</Label>
         <div className="flex flex-wrap gap-2">
           {files.map((f) => (
-            <a key={f.path} href={f.url ?? "#"} target="_blank" rel="noreferrer" className="block size-20 overflow-hidden rounded-xl border border-line-2 bg-black/30">
+            <a key={f.path} href={f.url ?? "#"} target="_blank" rel="noreferrer" className="block size-20 overflow-hidden rounded-xl border border-line-2 bg-field">
               {f.url && (
                 // eslint-disable-next-line @next/next/no-img-element -- signed/blob URLs, not optimisable
                 <img src={f.url} alt="Trade screenshot" className="size-full object-cover" />

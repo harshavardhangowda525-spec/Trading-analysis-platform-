@@ -82,8 +82,8 @@ export function ReviewPanel({ tradeKey, mode }: { tradeKey: string; mode: "demo"
           {review.marketDataUsed === "none" && <Badge tone="neutral">No market data</Badge>}
           <button onClick={() => load(true)} className="ml-auto text-text-3 hover:text-text" aria-label="Regenerate review"><RefreshCw className="size-3.5" /></button>
         </div>
-        <p className="text-[13.5px] leading-relaxed text-text">{review.narrative}</p>
-        <p className="mt-2 text-[10.5px] text-text-3">Narrative is checked against the facts below; any unsupported number triggers the deterministic fallback.</p>
+        <p className="text-sm leading-relaxed text-text">{review.narrative}</p>
+        <p className="mt-2 text-xs text-text-3">Narrative is checked against the facts below; any unsupported number triggers the deterministic fallback.</p>
       </div>
       <Section icon={<BadgeCheck className="size-4 text-pos" />} title="Verified facts" note="Directly supported by executions and your records" items={review.verifiedFacts} />
       <Section icon={<HelpCircle className="size-4 text-warn" />} title="Possible contributing factors" note="Hypotheses — accept, reject or correct them" items={review.possibleFactors} feedback={fb} onFeedback={give} empty="No evidence-based factors identified." />
@@ -96,8 +96,8 @@ export function ReviewPanel({ tradeKey, mode }: { tradeKey: string; mode: "demo"
 function Section({ icon, title, note, items, feedback, onFeedback, empty }: { icon: React.ReactNode; title: string; note: string; items: ReviewItem[]; feedback?: Record<string, Verdict>; onFeedback?: (k: string, v: Verdict) => void; empty?: string }) {
   return (
     <div>
-      <p className="flex items-center gap-2 text-[13px] font-semibold">{icon}{title}</p>
-      <p className="mb-2 mt-0.5 text-[11px] text-text-3">{note}</p>
+      <p className="flex items-center gap-2 text-sm font-semibold">{icon}{title}</p>
+      <p className="mb-2 mt-0.5 text-xs text-text-3">{note}</p>
       {items.length === 0 ? <p className="text-xs text-text-3">{empty}</p> : (
         <ul className="space-y-1.5">
           {items.map((it) => <Item key={it.key} it={it} v={feedback?.[it.key]} onFeedback={onFeedback} />)}
@@ -111,9 +111,9 @@ function Item({ it, v, onFeedback }: { it: ReviewItem; v?: Verdict; onFeedback?:
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(v?.correction ?? "");
   return (
-    <li className={cn("rounded-xl border border-line bg-white/[0.02] px-3 py-2.5", v?.verdict === "reject" && "opacity-60")}>
-      <p className={cn("text-[13px] leading-relaxed", v?.verdict === "reject" && "line-through")}>{it.text}</p>
-      {it.evidence && <p className="mt-1 text-[10.5px] text-text-3">Evidence: {it.evidence}</p>}
+    <li className={cn("rounded-xl border border-line bg-ink/[0.02] px-3 py-2.5", v?.verdict === "reject" && "opacity-60")}>
+      <p className={cn("text-sm leading-relaxed", v?.verdict === "reject" && "line-through")}>{it.text}</p>
+      {it.evidence && <p className="mt-1 text-xs text-text-3">Evidence: {it.evidence}</p>}
       {v?.verdict === "correct" && v.correction && <p className="mt-1.5 rounded-lg bg-brass/10 px-2 py-1 text-xs text-brass">Your correction: {v.correction}</p>}
       {onFeedback && (
         <div className="mt-2 flex flex-wrap items-center gap-1">
@@ -134,7 +134,7 @@ function Item({ it, v, onFeedback }: { it: ReviewItem; v?: Verdict; onFeedback?:
 
 function FbBtn({ on, onClick, icon, label }: { on: boolean; onClick: () => void; icon: React.ReactNode; label: string }) {
   return (
-    <button onClick={onClick} aria-pressed={on} className={cn("inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-medium", on ? "border-brass/40 bg-brass/10 text-brass" : "border-line text-text-3 hover:text-text")}>
+    <button onClick={onClick} aria-pressed={on} className={cn("inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-xs font-medium", on ? "border-brass/40 bg-brass/10 text-brass" : "border-line text-text-3 hover:text-text")}>
       {icon}{label}
     </button>
   );

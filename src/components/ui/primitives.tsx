@@ -4,7 +4,7 @@ import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 
 export function Panel({ className, children, ...p }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <section className={cn("glass relative rounded-2xl", className)} {...p}>
+    <section className={cn("relative rounded-[22px] bg-surface", className)} {...p}>
       {children}
     </section>
   );
@@ -14,11 +14,11 @@ export function PanelHeader({ title, subtitle, action, icon }: { title: React.Re
   return (
     <header className="flex items-start justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
       <div className="min-w-0">
-        <h2 className="flex items-center gap-2 text-[13px] font-semibold tracking-wide text-text">
+        <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-text">
           {icon && <span className="text-brass">{icon}</span>}
           {title}
         </h2>
-        {subtitle && <p className="mt-0.5 text-xs text-text-3">{subtitle}</p>}
+        {subtitle && <p className="mt-0.5 text-sm text-text-3">{subtitle}</p>}
       </div>
       {action}
     </header>
@@ -28,14 +28,14 @@ export function PanelHeader({ title, subtitle, action, icon }: { title: React.Re
 type BtnVariant = "primary" | "ghost" | "outline" | "danger" | "subtle";
 export const buttonClass = (variant: BtnVariant = "outline", size: "sm" | "md" | "lg" = "md") =>
   cn(
-    "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none select-none",
-    size === "sm" && "h-8 px-3 text-xs",
-    size === "md" && "h-10 px-4 text-sm",
-    size === "lg" && "h-12 px-5 text-sm",
-    variant === "primary" && "bg-gradient-to-b from-[#ecd4a2] to-[#b48f5a] text-[#1a1408] shadow-[0_8px_30px_-10px_rgba(214,183,125,0.6)] hover:brightness-110",
-    variant === "outline" && "border border-line-2 bg-white/[0.03] text-text hover:bg-white/[0.07]",
-    variant === "ghost" && "text-text-2 hover:bg-white/[0.06] hover:text-text",
-    variant === "subtle" && "bg-white/[0.06] text-text hover:bg-white/[0.1]",
+    "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none select-none",
+    size === "sm" && "h-9 px-3.5 text-sm",
+    size === "md" && "h-11 px-4 text-sm",
+    size === "lg" && "h-12 px-6 text-base",
+    variant === "primary" && "bg-text text-bg hover:opacity-90",
+    variant === "outline" && "border border-line-2 bg-ink/[0.03] text-text hover:bg-ink/[0.07]",
+    variant === "ghost" && "text-text-2 hover:bg-ink/[0.06] hover:text-text",
+    variant === "subtle" && "bg-ink/[0.06] text-text hover:bg-ink/[0.1]",
     variant === "danger" && "border border-neg/30 bg-neg/10 text-neg hover:bg-neg/20"
   );
 
@@ -48,8 +48,8 @@ export function Badge({ tone = "neutral", className, children }: { tone?: "neutr
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider",
-        tone === "neutral" && "border-line-2 bg-white/[0.04] text-text-2",
+        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold",
+        tone === "neutral" && "border-line-2 bg-ink/[0.04] text-text-2",
         tone === "pos" && "border-pos/25 bg-pos/10 text-pos",
         tone === "neg" && "border-neg/25 bg-neg/10 text-neg",
         tone === "warn" && "border-warn/25 bg-warn/10 text-warn",
@@ -83,19 +83,19 @@ export function Pct({ value, className }: { value: number | null | undefined; cl
 }
 
 export function Input(p: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...p} className={cn("h-10 w-full rounded-xl border border-line-2 bg-black/30 px-3 text-sm text-text placeholder:text-text-3 focus:border-brass/50 focus:outline-none", p.className)} />;
+  return <input {...p} className={cn("h-12 w-full rounded-xl border border-line-2 bg-field px-3.5 text-base text-text placeholder:text-text-3 focus:border-text", p.className)} />;
 }
 export function Textarea(p: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea {...p} className={cn("min-h-[84px] w-full rounded-xl border border-line-2 bg-black/30 px-3 py-2 text-sm text-text placeholder:text-text-3 focus:border-brass/50 focus:outline-none", p.className)} />;
+  return <textarea {...p} className={cn("min-h-[84px] w-full rounded-xl border border-line-2 bg-field px-3 py-2.5 text-base text-text placeholder:text-text-3 focus:border-text", p.className)} />;
 }
 export function Select(p: React.SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...p} className={cn("h-10 w-full rounded-xl border border-line-2 bg-[#0d1016] px-3 text-sm text-text focus:border-brass/50 focus:outline-none", p.className)} />;
+  return <select {...p} className={cn("h-12 w-full rounded-xl border border-line-2 bg-field px-3.5 text-base text-text focus:border-text", p.className)} />;
 }
 export function Label({ children, hint }: { children: React.ReactNode; hint?: React.ReactNode }) {
   return (
-    <span className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-text-3">
+    <span className="mb-1.5 flex items-center justify-between gap-2 text-sm font-medium text-text-2">
       {children}
-      {hint && <span className="normal-case tracking-normal font-normal">{hint}</span>}
+      {hint && <span className=" font-normal">{hint}</span>}
     </span>
   );
 }
@@ -108,19 +108,18 @@ export function Empty({ title, body, action, icon }: { title: string; body?: Rea
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-6 py-10 text-center">
       {icon && <div className="mb-1 text-text-3">{icon}</div>}
-      <p className="text-sm font-semibold text-text">{title}</p>
-      {body && <p className="max-w-sm text-xs leading-relaxed text-text-3">{body}</p>}
+      <p className="text-lg font-semibold text-text">{title}</p>
+      {body && <p className="max-w-md text-base leading-relaxed text-text-3">{body}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>
   );
 }
 
-export function PageTitle({ title, kicker, children }: { title: string; kicker?: string; children?: React.ReactNode }) {
+export function PageTitle({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        {kicker && <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-brass/80">{kicker}</p>}
-        <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">{title}</h1>
+        <h1 className="text-[clamp(26px,3vw,34px)] font-semibold leading-tight tracking-tight">{title}</h1>
       </div>
       {children}
     </div>

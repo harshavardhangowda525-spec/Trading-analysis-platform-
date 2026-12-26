@@ -65,19 +65,19 @@ export default async function TradePage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <Link href="/journal" className="mb-3 inline-flex items-center gap-1.5 text-xs text-text-3 hover:text-text"><ArrowLeft className="size-3.5" /> Journal</Link>
-      <PageTitle kicker={`${t.exchange} · ${t.product} · ${t.direction}`} title={t.tradingsymbol}>
+      <Link href="/trades" className="mb-3 inline-flex items-center gap-1.5 text-xs text-text-3 hover:text-text"><ArrowLeft className="size-3.5" /> Trades</Link>
+      <PageTitle title={t.tradingsymbol}>
         <div className="flex gap-2">
           <Link href={`/replay?trade=${encodeURIComponent(t.tradeKey)}`} className={buttonClass("outline", "md")}><PlayCircle className="size-4" /> Replay</Link>
         </div>
       </PageTitle>
 
-      <div className="grid gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
         <div className="space-y-4 lg:col-span-3">
           <Panel>
             <div className="flex flex-wrap items-end justify-between gap-4 p-5">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-text-3">Net P&L</p>
+                <p className="text-xs font-semibold text-text-3">Net P&L</p>
                 <Pnl value={t.netPnl} size="xl" />
                 <p className="mt-1 text-xs text-text-3">Gross <span className="num text-text-2">{inr(t.grossPnl, { sign: true })}</span> − charges <span className="num text-text-2">{inr(costs)}</span> <Provenance kind={t.costStatus} /></p>
               </div>
@@ -89,8 +89,8 @@ export default async function TradePage({ searchParams }: { searchParams: Promis
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 p-5 sm:grid-cols-3">
               {facts.map(([k, v]) => (
                 <div key={k}>
-                  <dt className="text-[10.5px] uppercase tracking-wider text-text-3">{k}</dt>
-                  <dd className="num mt-0.5 text-[13px] font-medium">{v}</dd>
+                  <dt className="text-xs text-text-3">{k}</dt>
+                  <dd className="num mt-0.5 text-sm font-medium">{v}</dd>
                 </div>
               ))}
             </dl>
@@ -99,8 +99,8 @@ export default async function TradePage({ searchParams }: { searchParams: Promis
           <Panel>
             <PanelHeader title="Executions" subtitle="Original broker fills — preserved unmodified" action={<Provenance kind={t.isDemo ? "demo" : "auto"} />} />
             <div className="scroll-x px-4 pb-4 pt-2">
-              <table className="w-full min-w-[480px] text-[12.5px]">
-                <thead className="text-left text-[10.5px] uppercase tracking-wider text-text-3">
+              <table className="w-full min-w-[480px] text-xs">
+                <thead className="text-left text-xs text-text-3">
                   <tr>{["Time", "Role", "Side", "Qty", "Price", "Order"].map((h) => <th key={h} className="py-2 pr-3 font-semibold">{h}</th>)}</tr>
                 </thead>
                 <tbody>
@@ -111,7 +111,7 @@ export default async function TradePage({ searchParams }: { searchParams: Promis
                       <td className={cn("pr-3 font-semibold", l.side === "BUY" ? "text-signal" : "text-brass")}>{l.side}</td>
                       <td className="num pr-3">{l.quantity}</td>
                       <td className="num pr-3">{inr(l.price)}</td>
-                      <td className="num pr-3 text-[11px] text-text-3">{l.brokerOrderId ?? "—"}</td>
+                      <td className="num pr-3 text-xs text-text-3">{l.brokerOrderId ?? "—"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -121,7 +121,7 @@ export default async function TradePage({ searchParams }: { searchParams: Promis
 
           <Panel>
             <PanelHeader icon={<Receipt className="size-4" />} title="Charges" subtitle={t.costStatus === "verified" ? "From contract note" : "Estimated from fee schedule — not exact"} action={<Provenance kind={t.costStatus} />} />
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-2 p-5 text-[13px] sm:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-2 p-5 text-sm sm:grid-cols-3">
               {t.costs.map((c) => (
                 <li key={c.component} className="flex justify-between gap-2">
                   <span className="text-text-3">{COST_LABEL[c.component] ?? c.component}</span>
@@ -136,7 +136,7 @@ export default async function TradePage({ searchParams }: { searchParams: Promis
           </Panel>
 
           <Panel>
-            <PanelHeader icon={<BrainCircuit className="size-4" />} title="TRADEOS Intelligence" subtitle="Evidence-based review — facts, hypotheses, gaps and experiments" />
+            <PanelHeader icon={<BrainCircuit className="size-4" />} title="TradeOS Intelligence" subtitle="Evidence-based review — facts, hypotheses, gaps and experiments" />
             <div className="p-5">
               <ReviewPanel tradeKey={t.tradeKey} mode={ws.mode} />
             </div>

@@ -1,53 +1,35 @@
+import { redirect } from "next/navigation";
+import { DailyJournal, type JournalDay } from "@/components/daily/DailyJournal";
+import { getDailyJournal } from "@/lib/data/daily";
 import { getWorkspace } from "@/lib/data/workspace";
-import { filterTrades, parseRange } from "@/lib/data/range";
-import { JournalList } from "@/components/journal/JournalList";
-import { toLite } from "@/components/journal/TradeRow";
-import Link from "next/link";
-import { Badge, Empty, PageTitle, Panel, PanelHeader, buttonClass } from "@/components/ui/primitives";
-import { fmtDateTime, inr } from "@/lib/utils";
+import { dayResults } from "@/lib/engine/pulse";
+import { localDate, zonedParts } from "@/lib/engine/time";
 
-export const metadata = { title: "Trading Journal" };
+export const metadata = { title: "Journal" };
 
-export default async function JournalPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+const isDay = (s: unknown): s is string => typeof s === "string" && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s);
+
+export default async function JournalPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
+  // Older notifications link here for the trade list, which now lives at /trades.
+  if (sp.filter) redirect("/trades?filter=unjournaled");
   const ws = await getWorkspace();
-  const range = parseRange(sp.range);
-  const trades = filterTrades(ws.trades, range, ws.tz, ws.weekStart).map((t) => toLite(t, ws.journal.get(t.tradeKey)));
-  return (
-    <>
-      <PageTitle kicker="Every completed trade, automatically" title="Trading Journal" />
-      {ws.openPositions.length > 0 && (
-        <Panel className="mb-4">
-          <PanelHeader title="Open positions" subtitle="Not included in realized P&L until closed" />
-          <div className="scroll-x px-4 pb-4 pt-2">
-            <table className="w-full min-w-[520px] text-[13px]">
-              <thead className="text-left text-[10.5px] uppercase tracking-wider text-text-3">
-                <tr>{["Instrument", "Side", "Open qty", "Avg cost (FIFO)", "Opened", "Realized so far"].map((h) => <th key={h} className="py-2 pr-3 font-semibold">{h}</th>)}</tr>
-              </thead>
-              <tbody>
-                {ws.openPositions.map((p) => (
-                  <tr key={`${p.exchange}${p.tradingsymbol}${p.product}`} className="border-t border-line/60">
-                    <td className="py-2 pr-3 font-semibold">{p.tradingsymbol} <span className="text-[10.5px] font-normal text-text-3">{p.exchange}·{p.product}</span></td>
-                    <td className="pr-3"><Badge tone={p.direction === "LONG" ? "signal" : "brass"}>{p.direction}</Badge></td>
-                    <td className="num pr-3">{p.openQuantity}</td>
-                    <td className="num pr-3">{inr(p.avgCost)}</td>
-                    <td className="num pr-3 text-text-2">{p.openedAt ? fmtDateTime(p.openedAt, ws.tz) : "—"}</td>
-                    <td className="num pr-3 text-text-2">{ws.mode === "demo" ? inr(p.realizedSoFar, { sign: true }) : "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="mt-2 text-[11px] text-text-3">Unrealized P&L is not shown: TRADEOS does not stream live prices and never mixes mark-to-market into realized metrics.</p>
-          </div>
-        </Panel>
-      )}
-      {ws.trades.length === 0 ? (
-        <Panel>
-          <Empty title="Your journal is empty" body="Every completed trade creates a journal entry automatically. Add your entry reason, stop-loss and mistakes so TRADEOS can tell process errors from bad luck." action={<Link href="/broker" className={buttonClass("primary")}>Connect Zerodha</Link>} />
-        </Panel>
-      ) : (
-        <JournalList trades={trades} strategies={ws.strategies} tz={ws.tz} initialFilter={sp.filter} />
-      )}
-    </>
-  );
+  const { entries, ready } = await getDailyJournal(ws);
+  const today = localDate(new Date(), ws.tz);
+  const days = new Map<string, JournalDay>(dayResults(ws.trades, ws.tz).map((d) => [d.date, { date: d.date, net: d.net, trades: [] }]));
+  for (const t of ws.trades) {
+    const p = zonedParts(t.exitAt, ws.tz);
+    days.get(localDate(t.exitAt, ws.tz))!.trades.push({
+      key: t.tradeKey,
+      symbol: t.tradingsymbol,
+      side: t.direction === "LONG" ? "long" : "short",
+      time: `${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`,
+      net: t.netPnl,
+    });
+  }
+  const list = [...days.values()];
+  const last = list[list.length - 1]?.date;
+  // Open on the requested day, else the latest session.
+  const initial = isDay(sp.day) && sp.day <= today ? sp.day : (last ?? today);
+  return <DailyJournal days={list} entries={entries} today={today} initialDay={initial} mode={ws.mode} ready={ready} />;
 }

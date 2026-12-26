@@ -31,22 +31,22 @@ export function OutcomeBadge({ outcome }: { outcome: TradeLite["outcome"] }) {
 
 export function TradeRow({ t, tz = "Asia/Kolkata" }: { t: TradeLite; tz?: string }) {
   return (
-    <Link href={`/journal/trade?key=${encodeURIComponent(t.tradeKey)}`} className="group flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-white/[0.035]">
-      <div className={cn("grid size-9 shrink-0 place-items-center rounded-xl border text-[10px] font-bold", t.direction === "LONG" ? "border-signal/20 bg-signal/10 text-signal" : "border-brass/25 bg-brass/10 text-brass")} aria-label={t.direction}>
+    <Link href={`/journal/trade?key=${encodeURIComponent(t.tradeKey)}`} className="group flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-ink/[0.035]">
+      <div className={cn("grid size-9 shrink-0 place-items-center rounded-xl border text-xs font-bold", t.direction === "LONG" ? "border-signal/20 bg-signal/10 text-signal" : "border-brass/25 bg-brass/10 text-brass")} aria-label={t.direction}>
         {t.direction === "LONG" ? "L" : "S"}
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <span className="truncate text-[13px] font-semibold">{t.tradingsymbol}</span>
-          <span className="text-[10.5px] text-text-3">{t.exchange} · {t.product}</span>
+          <span className="truncate text-sm font-semibold">{t.tradingsymbol}</span>
+          <span className="text-xs text-text-3">{t.exchange} · {t.product}</span>
         </div>
-        <p className="num truncate text-[11px] text-text-3">
+        <p className="num truncate text-xs text-text-3">
           {t.quantity} × {inr(t.avgEntry)} → {inr(t.avgExit)} · {duration(t.holdingSeconds)} · {fmtDateTime(t.exitAt, tz)}
         </p>
       </div>
       <div className="text-right">
         <Pnl value={t.netPnl} />
-        <p className={cn("num text-[11px]", t.returnPct >= 0 ? "text-pos/80" : "text-neg/80")}>{pct(t.returnPct, 2, true)}</p>
+        <p className={cn("num text-xs", t.returnPct >= 0 ? "text-pos/80" : "text-neg/80")}>{pct(t.returnPct, 2, true)}</p>
       </div>
       <ChevronRight className="size-4 shrink-0 text-text-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
     </Link>

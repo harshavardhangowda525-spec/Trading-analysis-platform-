@@ -48,13 +48,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           />
         </Suspense>
         {needsReconnect && (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-brass/25 bg-brass/[0.08] px-4 py-2.5 text-[12.5px] text-brass sm:px-6" role="status">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 bg-warn/10 px-4 py-2.5 text-sm text-text sm:px-6" role="status">
             <span><strong>Reconnect Zerodha for today.</strong> Zerodha logs API sessions out every morning at 06:00 IST, so your trades can&apos;t be recorded until you reconnect.</span>
-            <a href="/api/broker/zerodha/login" className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brass/90 px-3 text-xs font-semibold text-black hover:bg-brass"><Link2 className="size-3.5" />Reconnect</a>
+            <a href="/api/broker/zerodha/login" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-text px-4 text-sm font-semibold text-bg hover:opacity-90"><Link2 className="size-3.5" />Reconnect</a>
           </div>
         )}
         {ws.mode === "demo" && (
-          <div className="border-b border-warn/20 bg-warn/[0.07] px-4 py-2 text-[12px] text-warn sm:px-6">
+          <div className="px-4 pb-2 text-sm text-text-3 sm:px-6">
             <FlaskConical className="mr-1.5 inline size-3.5 -translate-y-px" aria-hidden />
             <strong>Demo mode — synthetic data.</strong> All trades shown are generated samples, isolated from real records.{" "}
             {isDbConfigured() ? (
@@ -66,7 +66,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             )}
           </div>
         )}
-        <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 pb-32 pt-5 sm:px-6 lg:pb-12">{children}</main>
+        <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 pb-28 pt-3 sm:px-6 lg:pb-14">{children}</main>
       </div>
       <Suspense>
         <BottomDock />

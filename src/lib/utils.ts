@@ -40,3 +40,23 @@ export function relTime(iso: string | null) {
   if (s < 86400) return `${Math.round(s / 3600)}h ago`;
   return `${Math.round(s / 86400)}d ago`;
 }
+
+/** Whole rupees for headlines, e.g. +₹20,370. */
+export function rupees(n: number, sign = true) {
+  const r = Math.round(n);
+  return `${r < 0 ? "−" : sign && r > 0 ? "+" : ""}₹${Math.abs(r).toLocaleString("en-IN")}`;
+}
+
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** Format a YYYY-MM-DD calendar day without Intl, so server and browser always agree. */
+export function dayName(date: string, style: "long" | "short" | "weekday" | "month" | "monthYear" = "long") {
+  const [y, m, d] = date.split("-").map(Number);
+  const month = MONTHS[m - 1];
+  if (style === "short") return `${d} ${month.slice(0, 3)}`;
+  if (style === "month") return month;
+  if (style === "monthYear") return `${month} ${y}`;
+  const wd = DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  return style === "weekday" ? wd : `${wd}, ${d} ${month}`;
+}
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;

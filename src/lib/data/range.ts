@@ -4,12 +4,13 @@ import { addDays, calendarWeek, localDate, DEFAULT_TZ } from "@/lib/engine/time"
 export const RANGES = [
   { id: "today", label: "Today" },
   { id: "week", label: "This week" },
-  { id: "7d", label: "7D" },
-  { id: "30d", label: "30D" },
+  { id: "7d", label: "1 week" },
+  { id: "30d", label: "1 month" },
   { id: "month", label: "This month" },
-  { id: "90d", label: "90D" },
-  { id: "ytd", label: "YTD" },
-  { id: "all", label: "All" },
+  { id: "90d", label: "3 months" },
+  { id: "180d", label: "6 months" },
+  { id: "ytd", label: "This year" },
+  { id: "all", label: "All time" },
 ] as const;
 export type RangeId = (typeof RANGES)[number]["id"];
 
@@ -34,6 +35,8 @@ export function rangeBounds(range: RangeId, now = new Date(), tz = DEFAULT_TZ, w
       return { from: `${today.slice(0, 7)}-01`, to: today };
     case "90d":
       return { from: addDays(today, -89), to: today };
+    case "180d":
+      return { from: addDays(today, -179), to: today };
     case "ytd":
       return { from: `${today.slice(0, 4)}-01-01`, to: today };
     default:

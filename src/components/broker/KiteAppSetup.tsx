@@ -10,7 +10,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
     <div>
       <Label>{label}</Label>
       <div className="flex gap-2">
-        <code className="num flex h-10 min-w-0 flex-1 items-center overflow-x-auto whitespace-nowrap rounded-xl border border-line-2 bg-black/40 px-3 text-[12px]">{value}</code>
+        <code className="num flex h-10 min-w-0 flex-1 items-center overflow-x-auto whitespace-nowrap rounded-xl border border-line-2 bg-field px-3 text-xs">{value}</code>
         <Button
           type="button"
           onClick={async () => {
@@ -64,7 +64,7 @@ export function KiteAppSetup({ appUrl, configured, apiKeyHint, serverFallback }:
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <KeyRound className="size-4 text-brass" />
-        <span className="text-[13px] font-semibold">Your Kite Connect app</span>
+        <span className="text-sm font-semibold">Your Kite Connect app</span>
         {configured ? <Badge tone="pos">Saved · {apiKeyHint}</Badge> : serverFallback ? <Badge tone="signal">Using server app</Badge> : <Badge tone="warn">Not set up</Badge>}
         {configured && !editing && (
           <span className="ml-auto flex gap-1">
@@ -76,7 +76,7 @@ export function KiteAppSetup({ appUrl, configured, apiKeyHint, serverFallback }:
 
       {editing && (
         <>
-          <ol className="space-y-2.5 rounded-xl border border-line bg-white/[0.02] p-4 text-[13px] leading-relaxed text-text-2">
+          <ol className="space-y-2.5 rounded-xl border border-line bg-ink/[0.02] p-4 text-sm leading-relaxed text-text-2">
             <li>
               <span className="font-semibold text-text">1.</span> Open{" "}
               <a href="https://developers.kite.trade/signup" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-signal underline underline-offset-2">
@@ -85,7 +85,7 @@ export function KiteAppSetup({ appUrl, configured, apiKeyHint, serverFallback }:
               and sign in with your Zerodha account (this happens on Zerodha&apos;s site, never here).
             </li>
             <li>
-              <span className="font-semibold text-text">2.</span> Create a new app and choose the <strong className="text-text">Personal</strong> type (free). It covers orders, trades, positions and holdings, which is everything TRADEOS needs to record your trades.
+              <span className="font-semibold text-text">2.</span> Create a new app and choose the <strong className="text-text">Personal</strong> type (free). It covers orders, trades, positions and holdings, which is everything TradeOS needs to record your trades.
             </li>
             <li>
               <span className="font-semibold text-text">3.</span> Paste these two URLs into the app form:
@@ -95,8 +95,8 @@ export function KiteAppSetup({ appUrl, configured, apiKeyHint, serverFallback }:
             <CopyField label="Redirect URL" value={`${appUrl}/api/broker/zerodha/callback`} />
             <CopyField label="Postback URL (optional)" value={`${appUrl}/api/broker/zerodha/postback`} />
           </div>
-          <p className="text-[13px] text-text-2"><span className="font-semibold text-text">4.</span> Save the app on Kite, then copy its API key and API secret here:</p>
-          <form onSubmit={save} className="grid gap-3 sm:grid-cols-2">
+          <p className="text-sm text-text-2"><span className="font-semibold text-text">4.</span> Save the app on Kite, then copy its API key and API secret here:</p>
+          <form onSubmit={save} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="block">
               <Label>API key</Label>
               <Input value={apiKey} onChange={(e) => setApiKey(e.target.value)} autoComplete="off" spellCheck={false} required placeholder="e.g. abcd1234efgh5678" />
@@ -110,7 +110,7 @@ export function KiteAppSetup({ appUrl, configured, apiKeyHint, serverFallback }:
               {configured && <Button type="button" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>}
             </div>
           </form>
-          <p className="text-[11px] leading-relaxed text-text-3">The secret is encrypted (AES-256-GCM) before it is stored and is only used on the server to exchange the login token. TRADEOS never asks for your Zerodha password, PIN or OTP.</p>
+          <p className="text-xs leading-relaxed text-text-3">The secret is encrypted (AES-256-GCM) before it is stored and is only used on the server to exchange the login token. TradeOS never asks for your Zerodha password, PIN or OTP.</p>
         </>
       )}
       {msg && <p className={msg.ok ? "text-xs text-pos" : "text-xs text-neg"} role="status">{msg.text}</p>}

@@ -50,7 +50,7 @@ export function LoginForm({ enabled }: { enabled: boolean }) {
         <>
           <div className="mt-6 grid grid-cols-2 gap-1 rounded-xl border border-line p-1" role="tablist">
             {(["signin", "signup"] as const).map((m) => (
-              <button key={m} role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setMsg(null); }} className={cn("h-9 rounded-lg text-xs font-semibold", mode === m ? "bg-white/[0.08] text-text" : "text-text-3")}>
+              <button key={m} role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setMsg(null); }} className={cn("h-9 rounded-lg text-xs font-semibold", mode === m ? "bg-ink/[0.08] text-text" : "text-text-3")}>
                 {m === "signin" ? "Sign in" : "Create account"}
               </button>
             ))}
@@ -74,9 +74,9 @@ export function LoginForm({ enabled }: { enabled: boolean }) {
       ) : (
         <p className="mt-6 rounded-xl border border-warn/25 bg-warn/[0.07] p-3 text-xs text-warn">The database is not configured on this deployment, so sign-in is disabled.</p>
       )}
-      <div className="my-6 flex items-center gap-3 text-[11px] uppercase tracking-wider text-text-3"><span className="hairline flex-1" />or<span className="hairline flex-1" /></div>
+      <div className="my-6 flex items-center gap-3 text-xs text-text-3"><span className="hairline flex-1" />or<span className="hairline flex-1" /></div>
       <Button size="lg" className="w-full" onClick={demo} disabled={busy}><FlaskConical className="size-4" /> Explore the synthetic demo</Button>
-      <p className="mt-4 text-center text-[11px] leading-relaxed text-text-3">Your Zerodha credentials are never entered here. Broker access uses the official Kite Connect login after you sign in.</p>
+      <p className="mt-4 text-center text-xs leading-relaxed text-text-3">Your Zerodha credentials are never entered here. Broker access uses the official Kite Connect login after you sign in.</p>
     </motion.div>
   );
 }

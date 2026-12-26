@@ -68,8 +68,8 @@ try {
   await step("A imports tradebook → trades persisted", async () => {
     const r = await importCsv(a);
     assert.equal(r.status, 200); assert.equal(r.body.inserted, 7); assert.equal(r.body.closedTrades, 2);
-    await a.goto(`${base}/journal?range=all`, { waitUntil: "networkidle" });
-    tradeKey = new URL(base + (await a.locator("table a").first().getAttribute("href"))).searchParams.get("key");
+    await a.goto(`${base}/trades?range=all`, { waitUntil: "networkidle" });
+    tradeKey = new URL(base + (await a.locator("a[href^='/journal/trade']").first().getAttribute("href"))).searchParams.get("key");
     assert.ok(tradeKey);
   });
   await step("re-import is idempotent", async () => {
@@ -84,13 +84,36 @@ try {
     await a.goto(`${base}/journal/trade?key=${encodeURIComponent(tradeKey)}`, { waitUntil: "networkidle" });
     await a.waitForSelector("text=Verified facts", { timeout: 30000 });
   });
+  const daily = { day: "2026-01-05", mood: "Calm", experience: "Private to A", slips: ["Too big"], wentWell: "", improve: "Wait for the close", discipline: 4, kept: null };
+  await step("A saves a daily journal entry, edits it in the UI, and bad input is rejected", async () => {
+    assert.equal((await post(a, "/api/daily", daily)).status, 200);
+    assert.equal((await post(a, "/api/daily", { ...daily, day: "2026-02-30" })).status, 400);
+    assert.equal((await post(a, "/api/daily", { ...daily, day: "2099-01-01" })).status, 400);
+    assert.equal((await post(a, "/api/daily", { ...daily, discipline: 9 })).status, 400);
+    await a.goto(`${base}/journal?day=2026-01-05`, { waitUntil: "networkidle" });
+    const box = a.getByLabel("What did you experience today?");
+    assert.equal(await box.inputValue(), "Private to A");
+    await box.fill("Private to A, edited");
+    await a.waitForSelector("[role=status]:text-is('Saved')");
+    await box.fill("Left straight after typing");
+    await a.goto(`${base}/`, { waitUntil: "networkidle" });
+    await a.waitForTimeout(800);
+    await a.goto(`${base}/journal?day=2026-01-05`, { waitUntil: "networkidle" });
+    assert.equal(await box.inputValue(), "Left straight after typing");
+  });
   await step("user B is isolated from A's data", async () => {
     await b.goto(`${base}/login`, { waitUntil: "networkidle" });
     const s = await post(b, "/api/auth/signup", { email: users[1], password });
     assert.equal(s.status, 200);
-    await b.goto(`${base}/journal?range=all`, { waitUntil: "networkidle" });
-    assert.equal(await b.locator("table a").count(), 0);
+    await b.goto(`${base}/trades?range=all`, { waitUntil: "networkidle" });
+    assert.equal(await b.locator("a[href^='/journal/trade']").count(), 0);
     assert.equal((await api(b, `/api/reviews/${encodeURIComponent(tradeKey)}`)).status, 404);
+    await b.goto(`${base}/journal?day=2026-01-05`, { waitUntil: "networkidle" });
+    const box = b.getByLabel("What did you experience today?");
+    assert.equal(await box.inputValue(), "");
+    assert.equal((await post(b, "/api/daily", { ...daily, experience: "B's own" })).status, 200);
+    await a.reload({ waitUntil: "networkidle" });
+    assert.equal(await a.getByLabel("What did you experience today?").inputValue(), "Left straight after typing");
     assert.equal((await post(b, "/api/journal", { tradeKey, strategy: null, entryRationale: "hijack", exitRationale: null, plannedStop: null, plannedTarget: null, followedPlan: null, mistakes: [], lessons: null, emotionalState: null, confidence: null, tags: [], notes: null })).status, 404);
     const c = await api(b, `/api/market/candles?trade=${encodeURIComponent(tradeKey)}&interval=15minute`);
     assert.equal(c.status, 404);
@@ -114,6 +137,7 @@ try {
     assert.equal((await post(a, "/api/auth/login", { email: users[0], password: "nope-nope-1" })).status, 401);
     assert.equal((await post(a, "/api/auth/logout", {})).status, 200);
     assert.equal((await api(a, "/api/import/csv", { method: "POST", body: new URLSearchParams() })).status, 401);
+    assert.equal((await post(a, "/api/daily", daily)).status, 401);
   });
   console.log("All live e2e checks passed. Test users:", users.join(", "));
 } finally {

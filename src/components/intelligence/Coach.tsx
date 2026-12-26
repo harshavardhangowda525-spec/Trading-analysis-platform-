@@ -20,7 +20,7 @@ export function Coach({ llm }: { llm: boolean }) {
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (msgs.length) end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [msgs, busy]);
 
   const ask = async (question: string) => {
@@ -55,10 +55,10 @@ export function Coach({ llm }: { llm: boolean }) {
         )}
         {msgs.map((m, i) => (
           <motion.div key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
-            <div className={cn("max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed", m.role === "user" ? "bg-brass/15 text-text" : "border border-line bg-white/[0.03]")}>
+            <div className={cn("max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed", m.role === "user" ? "bg-brass/15 text-text" : "border border-line bg-ink/[0.03]")}>
               <p className="whitespace-pre-wrap">{m.content}</p>
               {m.meta && (
-                <div className="mt-2 space-y-1.5 border-t border-line pt-2 text-[10.5px] text-text-3">
+                <div className="mt-2 space-y-1.5 border-t border-line pt-2 text-xs text-text-3">
                   <div className="flex flex-wrap gap-1">
                     <Badge tone={m.meta.source === "llm" ? "warn" : "neutral"}>{m.meta.source === "llm" ? `Explained by ${m.meta.model}` : "Deterministic"}</Badge>
                     {m.meta.tools.map((t, k) => <Badge key={k} tone="signal">{t.tool}</Badge>)}
@@ -81,13 +81,13 @@ export function Coach({ llm }: { llm: boolean }) {
         <div ref={end} />
       </div>
       <form onSubmit={(e) => { e.preventDefault(); ask(q); }} className="border-t border-line p-3">
-        <div className="flex items-end gap-2 rounded-2xl border border-line-2 bg-black/30 p-1.5 focus-within:border-brass/40">
-          <textarea value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(q); } }} rows={1} maxLength={1000} placeholder="e.g. How consistent is my risk management?" className="max-h-32 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-sm placeholder:text-text-3 focus:outline-none" aria-label="Ask TRADEOS Coach" />
-          <button type="submit" disabled={busy || !q.trim()} className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-b from-[#ecd4a2] to-[#b48f5a] text-black disabled:opacity-40" aria-label="Send">
+        <div className="flex items-end gap-2 rounded-2xl border border-line-2 bg-field p-1.5 focus-within:border-brass/40">
+          <textarea value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(q); } }} rows={1} maxLength={1000} placeholder="e.g. How consistent is my risk management?" className="max-h-32 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-sm placeholder:text-text-3 focus:outline-none" aria-label="Ask TradeOS Coach" />
+          <button type="submit" disabled={busy || !q.trim()} className="grid size-10 shrink-0 place-items-center rounded-xl bg-text text-bg disabled:opacity-40" aria-label="Send">
             <ArrowUp className="size-4" />
           </button>
         </div>
-        <p className="mt-1.5 px-1 text-[10.5px] text-text-3">Historical analysis and education only — no buy/sell signals.</p>
+        <p className="mt-1.5 px-1 text-xs text-text-3">Historical analysis and education only — no buy/sell signals.</p>
       </form>
     </div>
   );

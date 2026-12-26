@@ -18,13 +18,13 @@ export default async function DataQualityPage() {
   const s = STATUS[dq.status];
   return (
     <>
-      <PageTitle kicker="Can these numbers be trusted?" title="Data Quality" />
+      <PageTitle title="Data quality" />
       <Panel className="mb-4 p-5">
         <div className="flex items-start gap-3">
           <s.icon className="mt-0.5 size-6 shrink-0 text-brass" />
           <div>
             <div className="flex items-center gap-2"><p className="text-base font-semibold">Report status</p><Badge tone={s.tone}>{s.label}</Badge></div>
-            <p className="mt-1 text-[13px] text-text-2">{s.text}</p>
+            <p className="mt-1 text-sm text-text-2">{s.text}</p>
           </div>
         </div>
       </Panel>
@@ -38,12 +38,12 @@ export default async function DataQualityPage() {
           ["Journal coverage", `${dq.journalCoverage}%`],
         ].map(([k, v]) => (
           <Panel key={k as string} className="p-4">
-            <p className="text-[10.5px] uppercase tracking-wider text-text-3">{k}</p>
+            <p className="text-xs text-text-3">{k}</p>
             <p className="num mt-1 text-xl font-bold">{v}</p>
           </Panel>
         ))}
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel>
           <PanelHeader title="Warnings & reconciliation" />
           <ul className="space-y-2 p-5 text-xs">
@@ -56,7 +56,7 @@ export default async function DataQualityPage() {
           <PanelHeader title="Import batches" subtitle="Each import is recorded; duplicates are skipped by (exchange, trade id)" />
           <div className="scroll-x px-4 pb-4">
             <table className="w-full min-w-[440px] text-xs">
-              <thead className="text-left text-[10.5px] uppercase tracking-wider text-text-3"><tr>{["When", "Source", "File", "New", "Dup", "Errors", "Status"].map((h) => <th key={h} className="py-2 pr-3 font-semibold">{h}</th>)}</tr></thead>
+              <thead className="text-left text-xs text-text-3"><tr>{["When", "Source", "File", "New", "Dup", "Errors", "Status"].map((h) => <th key={h} className="py-2 pr-3 font-semibold">{h}</th>)}</tr></thead>
               <tbody>
                 {dq.batches.map((b) => (
                   <tr key={b.id} className="border-t border-line/60">

@@ -1,18 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope, JetBrains_Mono } from "next/font/google";
+import { Geist } from "next/font/google";
 import "./globals.css";
 
-const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "TRADEOS — Trading Intelligence", template: "%s · TRADEOS" },
+  title: { default: "TradeOS — Trading Intelligence", template: "%s · TradeOS" },
   description: "AI-powered trading journal, Zerodha sync and evidence-based performance analytics. Analytics only — no order execution.",
   robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#06070a",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0d0c" },
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -20,10 +22,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" className={`${manrope.variable} ${mono.variable}`}>
-      <body className="relative">
-        <div className="relative z-[1]">{children}</div>
-      </body>
+    <html lang="en-IN" className={geist.variable}>
+      <body>{children}</body>
     </html>
   );
 }

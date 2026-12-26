@@ -22,15 +22,42 @@ try {
     await page.waitForSelector("text=Net realized P&L");
     assert.ok(await page.isVisible("text=Demo mode — synthetic data."));
   });
-  for (const path of ["/journal", "/analytics", "/analytics?tab=behavior", "/replay", "/intelligence", "/risk", "/reports", "/broker", "/data-quality", "/settings"]) {
+  for (const path of ["/journal", "/trades", "/analytics", "/analytics?tab=charts", "/analytics?tab=behavior", "/replay", "/intelligence", "/risk", "/reports", "/broker", "/data-quality", "/settings"]) {
     await step(`page ${path} loads`, async () => {
       const r = await page.goto(base + path, { waitUntil: "networkidle", timeout: 90000 });
       assert.equal(r.status(), 200);
     });
   }
-  await step("trade detail shows evidence-based review", async () => {
+  await step("home: period switch and replay update the headline", async () => {
+    await page.goto(`${base}/`, { waitUntil: "networkidle" });
+    const net = page.getByTestId("hero-net");
+    await page.getByRole("button", { name: "1 month", exact: true }).click();
+    await page.waitForSelector("text=/over the last month/");
+    await page.waitForTimeout(1000);
+    const settled = await net.textContent();
+    await page.getByRole("button", { name: "Replay it" }).click();
+    await page.waitForTimeout(600);
+    assert.notEqual(await net.textContent(), settled);
+    await page.getByRole("button", { name: "Stop" }).click();
+    assert.equal(await net.textContent(), settled);
+    assert.equal(new URL(page.url()).searchParams.get("range"), "30d");
+  });
+  await step("daily journal saves, survives a reload and carries the note forward", async () => {
     await page.goto(`${base}/journal`, { waitUntil: "networkidle" });
-    await page.goto(base + (await page.locator("table a").first().getAttribute("href")), { waitUntil: "networkidle" });
+    const day = page.locator("[aria-pressed][class*='min-h-[60px]']");
+    await day.nth(3).click();
+    await page.getByLabel("What will you improve in the next trade?").fill("Smaller size <b>first</b>");
+    await page.getByRole("button", { name: "Too big" }).click();
+    await page.waitForSelector("text=Saved in this browser");
+    await page.reload({ waitUntil: "networkidle" });
+    assert.equal(await page.getByLabel("What will you improve in the next trade?").inputValue(), "Smaller size <b>first</b>");
+    assert.equal(await page.getByRole("button", { name: "Too big" }).getAttribute("aria-pressed"), "true");
+    await day.nth(2).click();
+    await page.waitForSelector("text=Smaller size <b>first</b>");
+  });
+  await step("trade detail shows evidence-based review", async () => {
+    await page.goto(`${base}/trades`, { waitUntil: "networkidle" });
+    await page.goto(base + (await page.locator("a[href^='/journal/trade']").first().getAttribute("href")), { waitUntil: "networkidle" });
     await page.waitForSelector("text=Verified facts", { timeout: 30000 });
     await page.waitForSelector("text=Missing information");
   });

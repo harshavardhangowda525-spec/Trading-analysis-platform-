@@ -52,7 +52,7 @@ export function CsvImport({ enabled }: { enabled: boolean }) {
       >
         {busy ? <Loader2 className="size-6 animate-spin text-brass" /> : <FileUp className="size-6 text-brass" />}
         <span className="text-sm font-semibold">{busy ? "Validating & importing…" : "Drop a tradebook CSV or tap to choose"}</span>
-        <span className="text-xs text-text-3">Zerodha Console → Reports → Tradebook (Equity), or TRADEOS generic CSV · max 5 MB</span>
+        <span className="text-xs text-text-3">Zerodha Console → Reports → Tradebook (Equity), or TradeOS generic CSV · max 5 MB</span>
       </button>
       <input ref={input} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) upload(f); }} />
       {!enabled && <p className="mt-2 text-xs text-text-3">Sign in to import your own history (demo data is read-only).</p>}
@@ -89,7 +89,7 @@ export function CsvImport({ enabled }: { enabled: boolean }) {
 function K({ k, v }: { k: string; v: number }) {
   return (
     <div>
-      <p className="text-[10px] uppercase tracking-wider text-text-3">{k}</p>
+      <p className="text-xs text-text-3">{k}</p>
       <p className="num text-sm font-semibold">{v}</p>
     </div>
   );

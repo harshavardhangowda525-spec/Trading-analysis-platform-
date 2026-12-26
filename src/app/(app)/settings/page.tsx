@@ -17,11 +17,11 @@ export default async function SettingsPage() {
   }
   return (
     <>
-      <PageTitle kicker="Account & security" title="Settings" />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <PageTitle title="Settings" />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel>
           <PanelHeader title="Profile" />
-          <div className="space-y-3 p-5 text-[13px]">
+          <div className="space-y-3 p-5 text-sm">
             {ws.userId ? (
               <>
                 <p><span className="text-text-3">Signed in as</span> <span className="font-semibold">{ws.email}</span></p>
@@ -47,7 +47,7 @@ export default async function SettingsPage() {
         )}
         <Panel className="lg:col-span-2">
           <PanelHeader title="Server integrations" subtitle="Configured through environment variables — values are never shown" />
-          <ul className="grid gap-2 p-5 text-[13px] sm:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-2 p-5 text-sm sm:grid-cols-3">
             {[
               ["Neon Postgres (database & auth)", integ.database],
               ["Token encryption key", integ.encryption],
@@ -62,7 +62,7 @@ export default async function SettingsPage() {
               </li>
             ))}
           </ul>
-          <p className="px-5 pb-5 text-[11px] text-text-3">TRADEOS operates in analytics-only mode. No order placement, modification or cancellation endpoints exist in this application.</p>
+          <p className="px-5 pb-5 text-xs text-text-3">TradeOS operates in analytics-only mode. No order placement, modification or cancellation endpoints exist in this application.</p>
         </Panel>
       </div>
     </>

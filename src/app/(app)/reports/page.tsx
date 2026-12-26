@@ -23,7 +23,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageTitle kicker="Calendar-week performance" title="Weekly Reports">
+      <PageTitle title="Weekly reports">
         <div className="flex gap-2">
           <a href={`/api/reports/weekly?week=${week}`} className={buttonClass("primary")}><Download className="size-4" /> PDF</a>
           {ws.mode === "live" && <EmailReportButton week={week} />}
@@ -42,7 +42,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       {m.tradeCount === 0 ? (
         <Panel><Empty title="No trades closed in this week" /></Panel>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <Panel className="lg:col-span-2">
             <PanelHeader title="Weekly overview" />
             <div className="grid grid-cols-2 gap-4 p-5 sm:grid-cols-4">
@@ -53,24 +53,24 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
               <S k="Trades" v={<span className="num">{m.tradeCount}</span>} />
               <S k="W / L / BE" v={<span className="num">{m.wins} / {m.losses} / {m.breakevens}</span>} />
               <S k="Win rate" v={<span className="num">{pct(m.winRate)}</span>} />
-              <S k="Avg gain / loss" v={<span className="num text-[13px]">{inr(m.avgWin)} / {m.avgLoss == null ? "—" : inr(-m.avgLoss)}</span>} />
-              <S k="Best trade" v={m.bestTrade ? <span className="text-[13px]">{m.bestTrade.tradingsymbol} <Pnl value={m.bestTrade.netPnl} size="sm" /></span> : "—"} />
-              <S k="Worst trade" v={m.worstTrade ? <span className="text-[13px]">{m.worstTrade.tradingsymbol} <Pnl value={m.worstTrade.netPnl} size="sm" /></span> : "—"} />
+              <S k="Avg gain / loss" v={<span className="num text-sm">{inr(m.avgWin)} / {m.avgLoss == null ? "—" : inr(-m.avgLoss)}</span>} />
+              <S k="Best trade" v={m.bestTrade ? <span className="text-sm">{m.bestTrade.tradingsymbol} <Pnl value={m.bestTrade.netPnl} size="sm" /></span> : "—"} />
+              <S k="Worst trade" v={m.worstTrade ? <span className="text-sm">{m.worstTrade.tradingsymbol} <Pnl value={m.worstTrade.netPnl} size="sm" /></span> : "—"} />
             </div>
             <div className="px-3 pb-4"><PnlBars data={daily.map((d) => ({ label: d.key.slice(5), netPnl: d.netPnl, trades: d.trades, winRate: d.winRate }))} height={180} /></div>
           </Panel>
           <Panel>
             <PanelHeader title="Behavior review" />
-            <ul className="space-y-3 p-5 text-[13px]">
-              <li><p className="text-[10.5px] uppercase tracking-wider text-text-3">Most used strategy</p>{r.mostUsedStrategy ? `${r.mostUsedStrategy.name} (${r.mostUsedStrategy.count})` : <span className="text-text-3">None recorded</span>}</li>
-              <li><p className="text-[10.5px] uppercase tracking-wider text-text-3">Most successful strategy</p>{r.bestStrategy ? <>{r.bestStrategy.name} <Pnl value={r.bestStrategy.netPnl} size="sm" /></> : <span className="text-text-3">—</span>}</li>
-              <li><p className="text-[10.5px] uppercase tracking-wider text-text-3">Repeated mistakes</p>{r.repeatedMistakes.length ? r.repeatedMistakes.map((x) => <Badge key={x.mistake} tone="neg" className="mr-1">{x.mistake} ×{x.count}</Badge>) : <span className="text-text-3">None recorded twice</span>}</li>
-              <li><p className="text-[10.5px] uppercase tracking-wider text-text-3">Risk management consistency</p>Journal coverage <span className="num">{r.journalCoverage}%</span> · planned stops <span className="num">{r.stopCoverage}%</span></li>
+            <ul className="space-y-3 p-5 text-sm">
+              <li><p className="text-xs text-text-3">Most used strategy</p>{r.mostUsedStrategy ? `${r.mostUsedStrategy.name} (${r.mostUsedStrategy.count})` : <span className="text-text-3">None recorded</span>}</li>
+              <li><p className="text-xs text-text-3">Most successful strategy</p>{r.bestStrategy ? <>{r.bestStrategy.name} <Pnl value={r.bestStrategy.netPnl} size="sm" /></> : <span className="text-text-3">—</span>}</li>
+              <li><p className="text-xs text-text-3">Repeated mistakes</p>{r.repeatedMistakes.length ? r.repeatedMistakes.map((x) => <Badge key={x.mistake} tone="neg" className="mr-1">{x.mistake} ×{x.count}</Badge>) : <span className="text-text-3">None recorded twice</span>}</li>
+              <li><p className="text-xs text-text-3">Risk management consistency</p>Journal coverage <span className="num">{r.journalCoverage}%</span> · planned stops <span className="num">{r.stopCoverage}%</span></li>
             </ul>
           </Panel>
           <Panel className="lg:col-span-3">
             <PanelHeader title="Review" subtitle="Rule-based from recorded data. The PDF adds an LLM summary when configured (grounding-checked)." />
-            <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
               <Q title="What went well?" items={r.wentWell} />
               <Q title="What went wrong?" items={r.wentWrong} />
               <Q title="Which patterns repeated?" items={r.repeatedMistakes.map((x) => `${x.mistake} — ${x.count} times`)} />
@@ -86,15 +86,15 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 function S({ k, v }: { k: string; v: React.ReactNode }) {
   return (
     <div>
-      <p className="text-[10.5px] uppercase tracking-wider text-text-3">{k}</p>
+      <p className="text-xs text-text-3">{k}</p>
       <div className="mt-1 font-semibold">{v}</div>
     </div>
   );
 }
 function Q({ title, items }: { title: string; items: string[] }) {
   return (
-    <div className="rounded-xl border border-line bg-white/[0.02] p-3.5">
-      <p className="mb-2 text-[13px] font-semibold">{title}</p>
+    <div className="rounded-xl border border-line bg-ink/[0.02] p-3.5">
+      <p className="mb-2 text-sm font-semibold">{title}</p>
       {items.length ? <ul className="space-y-1.5 text-xs leading-relaxed text-text-2">{items.map((i, k) => <li key={k}>• {i}</li>)}</ul> : <p className="text-xs text-text-3">Nothing to report from recorded data.</p>}
     </div>
   );

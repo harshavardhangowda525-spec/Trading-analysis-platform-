@@ -1,10 +1,16 @@
+/** Chart colours come from the CSS tokens so they follow light and dark mode. */
 export const VIZ = {
-  pos: "#22a37a",
-  neg: "#d9532f",
-  cat: ["#2f86d6", "#b48a3e", "#a35bc4", "#1d9e93", "#d2682f"],
-  grid: "rgba(255,255,255,0.06)",
-  axis: "#6c7385",
-  line: "#7cc4ff",
-  surface: "#12151c",
+  pos: "var(--viz-pos)",
+  neg: "var(--viz-neg)",
+  flat: "var(--viz-zero)",
+  cat: ["var(--viz-1)"],
+  grid: "var(--viz-grid)",
+  axis: "var(--viz-axis)",
+  zero: "var(--viz-zero)",
+  surface: "var(--surface)",
 };
-export const axisProps = { stroke: VIZ.axis, tick: { fill: VIZ.axis, fontSize: 10.5 }, tickLine: false, axisLine: false } as const;
+export const axisProps = { stroke: VIZ.axis, tick: { fill: VIZ.axis, fontSize: 13 }, tickLine: false, axisLine: false } as const;
+
+/** Background for a profit/loss heat cell; `strength` is 0–1. */
+export const heat = (pnl: number, strength: number) =>
+  `color-mix(in oklab, ${pnl >= 0 ? "#0b7a55" : "#c04a26"} ${Math.round(45 + 55 * strength)}%, ${pnl >= 0 ? "#1d3d32" : "#4a2a20"})`;

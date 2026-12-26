@@ -37,7 +37,7 @@ export function RiskForm({ initial, mode }: { initial: RiskSettings; mode: "demo
   };
   return (
     <div className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
         {FIELDS.map((f) => (
           <label key={f.k} className="block">
             <Label hint={f.hint}>{f.label}</Label>
@@ -52,7 +52,7 @@ export function RiskForm({ initial, mode }: { initial: RiskSettings; mode: "demo
         </Button>
         {err && <p className="text-xs text-warn" role="alert">{err}</p>}
       </div>
-      <p className="text-[11px] text-text-3">Limits drive informational alerts only. TRADEOS never places, modifies, cancels or liquidates positions.</p>
+      <p className="text-xs text-text-3">Limits drive informational alerts only. TradeOS never places, modifies, cancels or liquidates positions.</p>
     </div>
   );
 }

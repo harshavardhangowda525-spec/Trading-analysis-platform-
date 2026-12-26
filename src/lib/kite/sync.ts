@@ -81,7 +81,7 @@ export async function syncUser(userId: string, trigger: SyncTrigger): Promise<Sy
     await q`update broker_sync_runs set status = ${partial ? "partial" : "succeeded"}, finished_at = now(), stats = ${JSON.stringify(stats)}::jsonb where id = ${run.id}`;
     const lastError = partial ? `Partial data: ${[...mismatches, ...rejected.map((r) => r.reason)].slice(0, 3).join("; ")}` : null;
     await q`update broker_connections set status = ${status}, last_synced_at = now(), last_error = ${lastError}, updated_at = now() where id = ${conn.id}`;
-    if (ing.inserted) await notify(userId, "trade_imported", `${ing.inserted} new fill(s) imported from Zerodha`, `${rb.newTradeKeys.length} trade(s) closed.`, "/journal", `import:${run.id}`);
+    if (ing.inserted) await notify(userId, "trade_imported", `${ing.inserted} new fill(s) imported from Zerodha`, `${rb.newTradeKeys.length} trade(s) closed.`, "/trades", `import:${run.id}`);
     await audit(userId, "broker.sync", { trigger, ...stats, mismatches: mismatches.length });
     return { status, inserted: ing.inserted, duplicates: ing.duplicates, newTrades: rb.newTradeKeys.length };
   } catch (e) {

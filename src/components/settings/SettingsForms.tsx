@@ -33,7 +33,7 @@ export function PreferencesForm({ tz, weekStart, dataMode }: { tz: string; weekS
   };
   return (
     <div className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label className="block">
           <Label>Reporting timezone</Label>
           <Select value={s.timezone} onChange={(e) => setS({ ...s, timezone: e.target.value })}>{zones.map((z) => <option key={z}>{z}</option>)}</Select>
@@ -58,7 +58,7 @@ export function PreferencesForm({ tz, weekStart, dataMode }: { tz: string; weekS
         <Button variant="primary" onClick={save} disabled={state === "saving"}>{state === "saving" ? <Loader2 className="size-4 animate-spin" /> : state === "saved" ? <Check className="size-4" /> : null}{state === "saved" ? "Saved" : "Save preferences"}</Button>
         {err && <span className="text-xs text-neg">{err}</span>}
       </div>
-      <p className="text-[11px] text-text-3">Demo data is never written to your account; switching only changes what is displayed.</p>
+      <p className="text-xs text-text-3">Demo data is never written to your account; switching only changes what is displayed.</p>
     </div>
   );
 }
@@ -121,7 +121,7 @@ export function MfaCard() {
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <ShieldCheck className="size-4 text-brass" />
-        <span className="text-[13px] font-semibold">Authenticator app (TOTP)</span>
+        <span className="text-sm font-semibold">Authenticator app (TOTP)</span>
         {enabled != null && <Badge tone={enabled ? "pos" : "warn"}>{enabled ? "Enabled" : "Not enabled"}</Badge>}
       </div>
       {enabled && (
@@ -136,7 +136,7 @@ export function MfaCard() {
           <p className="text-xs text-text-2">Scan with Google Authenticator, 1Password, Authy or similar, then enter the 6-digit code.</p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={enroll.qr} alt="TOTP QR code" className="size-40 rounded-lg bg-white p-2" />
-          <p className="num break-all text-[11px] text-text-3">Secret: {enroll.secret}</p>
+          <p className="num break-all text-xs text-text-3">Secret: {enroll.secret}</p>
           <div className="flex gap-2">
             <Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} placeholder="123456" className="max-w-40" />
             <Button variant="primary" onClick={confirmCode} disabled={code.length !== 6 || busy}>Verify</Button>

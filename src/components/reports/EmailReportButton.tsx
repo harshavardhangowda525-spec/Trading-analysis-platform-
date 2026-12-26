@@ -15,7 +15,7 @@ export function EmailReportButton({ week }: { week: string }) {
       <Button onClick={send} disabled={state === "sending"}>
         {state === "sending" ? <Loader2 className="size-4 animate-spin" /> : <Mail className="size-4" />} {state === "sent" ? "Sent" : "Email"}
       </Button>
-      {!["idle", "sending", "sent"].includes(state) && <span className="max-w-40 text-[11px] text-warn">{state}</span>}
+      {!["idle", "sending", "sent"].includes(state) && <span className="max-w-40 text-xs text-warn">{state}</span>}
     </div>
   );
 }

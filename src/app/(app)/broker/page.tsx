@@ -38,15 +38,15 @@ export default async function BrokerPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <PageTitle kicker="Official Kite Connect integration" title="Broker Connections" />
-      {sp.connected && <div className="mb-4 rounded-2xl border border-pos/25 bg-pos/[0.07] p-3.5 text-[13px] text-pos" role="status">Zerodha connected. Initial synchronization has started.</div>}
-      {err && <div className="mb-4 rounded-2xl border border-neg/25 bg-neg/[0.07] p-3.5 text-[13px] text-neg" role="alert">{err}</div>}
-      <div className="grid gap-4 lg:grid-cols-3">
+      <PageTitle title="Zerodha" />
+      {sp.connected && <div className="mb-4 rounded-2xl border border-pos/25 bg-pos/[0.07] p-3.5 text-sm text-pos" role="status">Zerodha connected. Initial synchronization has started.</div>}
+      {err && <div className="mb-4 rounded-2xl border border-neg/25 bg-neg/[0.07] p-3.5 text-sm text-neg" role="alert">{err}</div>}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <Panel>
             <PanelHeader icon={<PlugZap className="size-4" />} title="Zerodha · Kite Connect" subtitle="Mode A — live daily collection" action={<Badge tone={meta.tone}>{meta.label}</Badge>} />
             <div className="space-y-4 p-5">
-              <dl className="grid grid-cols-2 gap-3 text-[13px] sm:grid-cols-4">
+              <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                 <D k="Account" v={ws.connection.brokerUserId ? `${ws.connection.brokerUserId}${ws.connection.brokerUserName ? ` · ${ws.connection.brokerUserName}` : ""}` : "—"} />
                 <D k="Last successful sync" v={ws.connection.lastSyncedAt ? `${relTime(ws.connection.lastSyncedAt)}` : "Never"} />
                 <D k="Session expires" v={ws.connection.tokenExpiresAt ? fmtDateTime(ws.connection.tokenExpiresAt, ws.tz) : "—"} />
@@ -56,9 +56,9 @@ export default async function BrokerPage({ searchParams }: { searchParams: Promi
               {ws.mode === "live" && <KiteAppSetup appUrl={env.appUrl} configured={Boolean(app)} apiKeyHint={app ? `${app.api_key.slice(0, 4)}…${app.api_key.slice(-2)}` : null} serverFallback={serverFallback} />}
               <div className="hairline" />
               <BrokerActions status={ws.connection.status} enabled={credsReady} signedIn={ws.mode === "live"} />
-              <div className="rounded-xl border border-line bg-white/[0.02] p-3.5 text-xs leading-relaxed text-text-2">
+              <div className="rounded-xl border border-line bg-ink/[0.02] p-3.5 text-xs leading-relaxed text-text-2">
                 <p className="mb-1 font-semibold text-text">How collection works</p>
-                Kite&apos;s orders and trades endpoints only cover the <strong>current trading day</strong>. TRADEOS runs a scheduled sync after market close every weekday and stores each fill permanently, so your history grows day by day. Order postbacks trigger an extra reconciliation, but an order update is never treated as an execution. Zerodha logs every API session out daily around 06:00 IST, so tap <strong>Connect Zerodha</strong> once each trading morning (it takes a few seconds). TRADEOS then syncs automatically whenever you open the app and after market close. For older trades, import Console tradebooks below.
+                Kite&apos;s orders and trades endpoints only cover the <strong>current trading day</strong>. TradeOS runs a scheduled sync after market close every weekday and stores each fill permanently, so your history grows day by day. Order postbacks trigger an extra reconciliation, but an order update is never treated as an execution. Zerodha logs every API session out daily around 06:00 IST, so tap <strong>Connect Zerodha</strong> once each trading morning (it takes a few seconds). TradeOS then syncs automatically whenever you open the app and after market close. For older trades, import Console tradebooks below.
               </div>
             </div>
           </Panel>
@@ -69,9 +69,9 @@ export default async function BrokerPage({ searchParams }: { searchParams: Promi
               <details className="mt-4 text-xs text-text-2">
                 <summary className="cursor-pointer font-semibold text-text">Supported formats</summary>
                 <p className="mt-2">Zerodha Console tradebook header:</p>
-                <code className="num mt-1 block overflow-x-auto rounded-lg bg-black/40 p-2 text-[11px]">symbol,isin,trade_date,exchange,segment,series,trade_type,auction,quantity,price,trade_id,order_id,order_execution_time</code>
+                <code className="num mt-1 block overflow-x-auto rounded-lg bg-field p-2 text-xs">symbol,isin,trade_date,exchange,segment,series,trade_type,auction,quantity,price,trade_id,order_id,order_execution_time</code>
                 <p className="mt-2">Generic CSV header (timestamps without offset are IST):</p>
-                <code className="num mt-1 block overflow-x-auto rounded-lg bg-black/40 p-2 text-[11px]">symbol,side,quantity,price,executed_at,exchange,trade_id,order_id,product</code>
+                <code className="num mt-1 block overflow-x-auto rounded-lg bg-field p-2 text-xs">symbol,side,quantity,price,executed_at,exchange,trade_id,order_id,product</code>
                 <p className="mt-2 text-text-3">Console tradebooks do not include the product type; same-day round trips are treated as intraday for charge estimation. Sells of holdings bought before your import window are reported as warnings, not as trades.</p>
               </details>
             </div>
@@ -97,20 +97,20 @@ export default async function BrokerPage({ searchParams }: { searchParams: Promi
         </div>
         <div className="space-y-4">
           <Panel className="p-5">
-            <p className="flex items-center gap-2 text-[13px] font-semibold"><ShieldCheck className="size-4 text-pos" /> Security guarantees</p>
+            <p className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck className="size-4 text-pos" /> Security guarantees</p>
             <ul className="mt-3 space-y-2 text-xs leading-relaxed text-text-2">
-              <li className="flex gap-2"><Lock className="mt-0.5 size-3.5 shrink-0 text-text-3" /> You log in on kite.zerodha.com. TRADEOS never asks for your Zerodha password, PIN or OTP.</li>
+              <li className="flex gap-2"><Lock className="mt-0.5 size-3.5 shrink-0 text-text-3" /> You log in on kite.zerodha.com. TradeOS never asks for your Zerodha password, PIN or OTP.</li>
               <li className="flex gap-2"><KeyRound className="mt-0.5 size-3.5 shrink-0 text-text-3" /> The request token is exchanged server-side; the API secret and access token never reach your browser.</li>
               <li className="flex gap-2"><Lock className="mt-0.5 size-3.5 shrink-0 text-text-3" /> Access tokens are AES-256-GCM encrypted before they are stored, and are only ever decrypted on the server.</li>
-              <li className="flex gap-2"><ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-text-3" /> Kite has no read-only scope, so TRADEOS enforces read-only access in code: only profile, orders, trades, positions, holdings, instruments and historical endpoints are allowed. No order placement exists.</li>
+              <li className="flex gap-2"><ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-text-3" /> Kite has no read-only scope, so TradeOS enforces read-only access in code: only profile, orders, trades, positions, holdings, instruments and historical endpoints are allowed. No order placement exists.</li>
             </ul>
           </Panel>
           <Panel className="p-5 text-xs text-text-2">
-            <p className="mb-2 text-[13px] font-semibold text-text">Kite developer app settings</p>
+            <p className="mb-2 text-sm font-semibold text-text">Kite developer app settings</p>
             <p>Redirect URL:</p>
-            <code className="num mt-1 block break-all rounded-lg bg-black/40 p-2 text-[11px]">{env.appUrl}/api/broker/zerodha/callback</code>
+            <code className="num mt-1 block break-all rounded-lg bg-field p-2 text-xs">{env.appUrl}/api/broker/zerodha/callback</code>
             <p className="mt-2">Postback URL (optional):</p>
-            <code className="num mt-1 block break-all rounded-lg bg-black/40 p-2 text-[11px]">{env.appUrl}/api/broker/zerodha/postback</code>
+            <code className="num mt-1 block break-all rounded-lg bg-field p-2 text-xs">{env.appUrl}/api/broker/zerodha/postback</code>
             <p className="mt-3"><Link href="/data-quality" className="underline">View data-quality dashboard →</Link></p>
           </Panel>
         </div>
@@ -122,7 +122,7 @@ export default async function BrokerPage({ searchParams }: { searchParams: Promi
 function D({ k, v }: { k: string; v: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-[10.5px] uppercase tracking-wider text-text-3">{k}</dt>
+      <dt className="text-xs text-text-3">{k}</dt>
       <dd className="mt-0.5 font-medium">{v}</dd>
     </div>
   );

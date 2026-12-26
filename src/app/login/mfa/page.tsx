@@ -25,7 +25,7 @@ export default function MfaPage() {
         <ShieldCheck className="mx-auto size-8 text-brass" />
         <h1 className="mt-3 text-xl font-bold">Two-factor verification</h1>
         <p className="mt-1 text-xs text-text-3">Enter the 6-digit code from your authenticator app.</p>
-        <Input autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} className="num mt-5 text-center text-lg tracking-[0.4em]" aria-label="Authentication code" />
+        <Input autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} className="num mt-5 text-center text-lg" aria-label="Authentication code" />
         <Button type="submit" variant="primary" size="lg" className="mt-4 w-full" disabled={code.length !== 6 || busy}>{busy && <Loader2 className="size-4 animate-spin" />}Verify</Button>
         {err && <p className="mt-3 text-xs text-neg" role="alert">{err}</p>}
       </form>

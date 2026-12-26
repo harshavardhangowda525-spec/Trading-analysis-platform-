@@ -1,15 +1,19 @@
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, HelpCircle } from "lucide-react";
 import { getWorkspace } from "@/lib/data/workspace";
+import { getDailyJournal, moodByDay } from "@/lib/data/daily";
+import { DIMENSIONS, groupTrades, type Dimension, type Group } from "@/lib/engine/pulse";
+import { Breakdown } from "@/components/patterns/Breakdown";
 import { filterTrades, parseRange } from "@/lib/data/range";
 import { behaviorAnalysis, breakdowns, computeMetrics, drawdownSeries, histogram, plannedRisk, type Bucket } from "@/lib/engine/metrics";
-import { CategoryBars, DrawdownChart, EquityCurve, Histogram, HorizontalPnl, MonthlyHeatmap, PnlBars, PnlCalendar, RRScatter } from "@/components/charts/Charts";
+import { CategoryBars, DrawdownChart, EquityCurve, Histogram, HorizontalPnl, MonthlyHeatmap, PnlBars, RRScatter } from "@/components/charts/Charts";
 import { Badge, Empty, PageTitle, Panel, PanelHeader, Pnl, buttonClass } from "@/components/ui/primitives";
-import { cn, duration, inr, pct } from "@/lib/utils";
+import { cn, dayName, duration, inr, pct, plural, rupees } from "@/lib/utils";
 
-export const metadata = { title: "Analytics Lab" };
+export const metadata = { title: "Patterns" };
 
 const TABS = [
+  { id: "patterns", label: "Patterns" },
   { id: "charts", label: "Charts" },
   { id: "time", label: "Time" },
   { id: "instruments", label: "Instruments" },
@@ -21,27 +25,26 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const ws = await getWorkspace();
   const range = parseRange(sp.range);
-  const tab = TABS.find((t) => t.id === sp.tab)?.id ?? "charts";
+  const tab = TABS.find((t) => t.id === sp.tab)?.id ?? "patterns";
   const trades = filterTrades(ws.trades, range, ws.tz, ws.weekStart);
+  const { entries } = await getDailyJournal(ws);
   const b = breakdowns(trades, ws.tz, ws.weekStart, ws.journal);
   const q = (t: string) => `/analytics?tab=${t}${sp.range ? `&range=${sp.range}` : ""}`;
 
   return (
     <>
-      <PageTitle kicker="Performance laboratory" title="Analytics Lab" />
-      <nav className="no-scrollbar -mx-4 mb-5 flex gap-1.5 overflow-x-auto px-4" aria-label="Analytics sections">
-        {TABS.map((t) => (
-          <Link key={t.id} href={q(t.id)} aria-current={tab === t.id ? "page" : undefined} className={cn("h-9 shrink-0 rounded-xl border px-4 text-[13px] font-semibold leading-9", tab === t.id ? "border-brass/40 bg-brass/10 text-brass" : "border-line text-text-3 hover:text-text")}>
-            {t.label}
-          </Link>
-        ))}
+      <PageTitle title="Your patterns" />
+      <nav className="seg mb-4" aria-label="Sections">
+        {TABS.map((t) => <Link key={t.id} href={q(t.id)} aria-current={tab === t.id ? "page" : undefined}>{t.label}</Link>)}
       </nav>
       {!trades.length ? (
         <Panel>{ws.trades.length ? <Empty title="No closed trades in this range" body="Choose a wider date range." /> : <Empty title="No trades recorded yet" body="Analytics fill in automatically after your first completed trade is synced from Zerodha." action={<Link href="/broker" className={buttonClass("primary")}>Connect Zerodha</Link>} />}</Panel>
+      ) : tab === "patterns" ? (
+        <PatternsTab />
       ) : tab === "charts" ? (
         <ChartsTab />
       ) : tab === "time" ? (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Panel className="lg:col-span-2"><PanelHeader title="Daily performance" subtitle="Net P&L per trading day (IST)" /><div className="px-3 pb-4"><PnlBars data={b.daily.map((d) => ({ label: d.key.slice(5), netPnl: d.netPnl, trades: d.trades, winRate: d.winRate }))} minWidth={Math.max(360, b.daily.length * 14)} /></div></Panel>
           <Panel><PanelHeader title="Weekly" subtitle="Calendar weeks" /><div className="px-3 pb-4"><PnlBars data={b.weekly.map((d) => ({ label: d.key.slice(5), netPnl: d.netPnl, trades: d.trades, winRate: d.winRate }))} /></div></Panel>
           <Panel><PanelHeader title="Monthly" /><div className="px-3 pb-4"><PnlBars data={b.monthly.map((d) => ({ label: d.key, netPnl: d.netPnl, trades: d.trades, winRate: d.winRate }))} /></div></Panel>
@@ -50,7 +53,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           <Panel className="lg:col-span-2"><PanelHeader title="Session performance" subtitle="Opening 09:15–10:30 · Midday 10:30–13:30 · Closing 13:30–15:30" /><BucketTable rows={b.session} /></Panel>
         </div>
       ) : tab === "instruments" ? (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Panel className="lg:col-span-2"><PanelHeader title="Instrument contribution" subtitle="Net P&L by symbol" /><div className="px-3 pb-4"><HorizontalPnl data={b.symbol.slice(0, 15).map((s) => ({ label: s.label, netPnl: s.netPnl, trades: s.trades }))} /></div></Panel>
           <Panel><PanelHeader title="By symbol" /><BucketTable rows={b.symbol} /></Panel>
           <div className="space-y-4">
@@ -60,7 +63,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           </div>
         </div>
       ) : tab === "strategy" ? (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Panel><PanelHeader title="Win rate by strategy" subtitle="Breakevens excluded" /><div className="px-3 pb-4"><CategoryBars data={b.strategy.map((s) => ({ label: s.label.split(" ").map((w) => w[0]).join(""), full: s.label, winRate: s.winRate ?? 0, trades: s.trades }))} valueKey="winRate" unit="pct" /></div></Panel>
           <Panel><PanelHeader title="Net P&L by strategy" /><div className="px-3 pb-4"><HorizontalPnl data={b.strategy.map((s) => ({ label: s.label, netPnl: s.netPnl, trades: s.trades }))} /></div></Panel>
           <Panel className="lg:col-span-2">
@@ -74,29 +77,61 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     </>
   );
 
+  function PatternsTab() {
+    const m = computeMetrics(trades, { tz: ws.tz, startingCapital: ws.risk.startingCapital, journal: ws.journal });
+    const ctx = { tz: ws.tz, journal: ws.journal, moodByDay: moodByDay(entries) };
+    const data = Object.fromEntries(DIMENSIONS.map((d) => [d.id, groupTrades(trades, d.id, ctx)])) as Record<Dimension, Group[]>;
+    const streak = m.currentStreak;
+    return (
+      <>
+        <div className="mb-3.5 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+          <Figure i={0} k="Earned per ₹1 lost" v={m.profitFactor == null ? "No losses" : `₹${m.profitFactor.toFixed(2)}`} sub="Above ₹1 means profit" />
+          <Figure i={1} k="Average winning trade" v={m.avgWin == null ? "None yet" : rupees(m.avgWin)} sub={`${m.wins} of ${m.tradeCount} trades`} />
+          <Figure i={2} k="Average losing trade" v={m.avgLoss == null ? "None yet" : rupees(-m.avgLoss)} sub={`${m.losses} of ${m.tradeCount} trades`} />
+          <Figure i={3} k="Deepest dip" v={rupees(-m.maxDrawdown)} sub="From a high to the next low" />
+        </div>
+        <Breakdown data={data} />
+        <section className="card mt-3.5">
+          <h2 className="text-xl font-semibold tracking-tight">All the numbers</h2>
+          <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-4">
+            <Cmp k="Net result" v={<Pnl value={m.netPnl} showIcon={false} className="text-base" />} />
+            <Cmp k="Before charges" v={<Pnl value={m.grossPnl} showIcon={false} className="text-base" />} />
+            <Cmp k={m.costsAllVerified ? "Charges" : "Charges, estimated"} v={inr(m.totalCosts)} />
+            <Cmp k="Average per trade" v={<Pnl value={m.expectancy} showIcon={false} className="text-base" />} />
+            <Cmp k="Win rate" v={pct(m.winRate)} />
+            <Cmp k="Win rate with breakevens" v={pct(m.winRateInclBreakeven)} />
+            <Cmp k="Breakeven trades" v={m.breakevens} />
+            <Cmp k={`Reward to risk, ${m.rrSampleSize} with a stop`} v={m.avgRR == null ? "—" : `${m.avgRR}R`} />
+            <Cmp k="Best day" v={m.bestDay ? <><Pnl value={m.bestDay.pnl} showIcon={false} className="text-base" /> <span className="text-sm font-normal text-text-3">{dayName(m.bestDay.date, "short")}</span></> : "—"} />
+            <Cmp k="Worst day" v={m.worstDay ? <><Pnl value={m.worstDay.pnl} showIcon={false} className="text-base" /> <span className="text-sm font-normal text-text-3">{dayName(m.worstDay.date, "short")}</span></> : "—"} />
+            <Cmp k="Current streak" v={streak.type === "none" ? "—" : `${plural(streak.count, "trade")} ${streak.type === "win" ? "won" : "lost"}`} />
+            <Cmp k="Average hold" v={duration(m.avgHoldingSeconds)} />
+          </dl>
+        </section>
+      </>
+    );
+  }
+
   function ChartsTab() {
     const eq = drawdownSeries(trades, ws.risk.startingCapital, ws.tz);
     const m = computeMetrics(trades, { tz: ws.tz, journal: ws.journal });
-    const cal: Record<string, { pnl: number; trades: number }> = {};
-    for (const d of b.daily) cal[d.key] = { pnl: d.netPnl, trades: d.trades };
     const rr = trades.flatMap((t) => {
       const r = plannedRisk(t, ws.journal.get(t.tradeKey));
       return r ? [{ risk: Math.round(r * 100) / 100, pnl: t.netPnl, symbol: t.tradingsymbol, r: t.netPnl / r }] : [];
     });
     return (
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel className="lg:col-span-2"><PanelHeader title="Equity curve & cumulative P&L" subtitle="Realized net, by exit time" /><div className="px-3 pb-4"><EquityCurve data={eq} startingCapital={ws.risk.startingCapital} /></div></Panel>
         <Panel><PanelHeader title="Drawdown" subtitle="Peak-to-trough on realized equity" /><div className="px-3 pb-4"><DrawdownChart data={eq} /></div></Panel>
         <Panel><PanelHeader title="P&L distribution" subtitle="Net P&L per trade" /><div className="px-3 pb-4"><Histogram data={histogram(trades, 14)} /></div></Panel>
         <Panel className="lg:col-span-2"><PanelHeader title="Monthly return heatmap" subtitle="Net realized P&L per month" /><div className="px-4 pb-4"><MonthlyHeatmap months={b.monthly} /></div></Panel>
-        <Panel><PanelHeader title="Calendar" /><div className="px-4 pb-4"><PnlCalendar days={cal} initialMonth={(b.daily[b.daily.length - 1]?.key ?? "").slice(0, 7)} /></div></Panel>
-        <Panel>
+        <Panel className="lg:col-span-2">
           <PanelHeader title="Risk vs reward" subtitle={`${rr.length} trades with a recorded planned stop`} />
           <div className="px-3 pb-4">{rr.length ? <RRScatter data={rr} /> : <Empty title="No planned stops recorded" body="Add planned stops in the journal to unlock this chart." />}</div>
         </Panel>
         <Panel className="lg:col-span-2">
           <PanelHeader title="Win / loss comparison" />
-          <div className="grid grid-cols-2 gap-4 p-5 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-4 p-5 sm:grid-cols-4">
             <Cmp k="Wins" v={<span className="num text-pos">{m.wins}</span>} />
             <Cmp k="Losses" v={<span className="num text-neg">{m.losses}</span>} />
             <Cmp k="Avg win" v={<Pnl value={m.avgWin} />} />
@@ -105,7 +140,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             <Cmp k="Largest loss" v={<Pnl value={m.worstTrade?.netPnl} />} />
             <Cmp k="Avg hold (wins)" v={<span className="num">{duration(avg(trades.filter((t) => t.outcome === "win").map((t) => t.holdingSeconds)))}</span>} />
             <Cmp k="Avg hold (losses)" v={<span className="num">{duration(avg(trades.filter((t) => t.outcome === "loss").map((t) => t.holdingSeconds)))}</span>} />
-          </div>
+          </dl>
         </Panel>
       </div>
     );
@@ -126,14 +161,14 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                   <p className="text-sm font-semibold">{x.title}</p>
                   <Badge tone={x.status === "flag" ? "warn" : x.status === "ok" ? "pos" : "neutral"}>{x.status === "flag" ? "Flagged" : x.status === "ok" ? "OK" : "Insufficient data"}</Badge>
                 </div>
-                <p className="mt-1 text-[13px] leading-relaxed text-text-2">{x.detail}</p>
+                <p className="mt-1 text-sm leading-relaxed text-text-2">{x.detail}</p>
                 {x.evidence.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {x.evidence.slice(0, 8).map((k) => {
                       const t = trades.find((tt) => tt.tradeKey === k);
-                      return t ? <Link key={k} href={`/journal/trade?key=${encodeURIComponent(k)}`} className="num rounded-lg border border-line px-2 py-1 text-[11px] text-text-2 hover:text-text">{t.tradingsymbol} {inr(t.netPnl, { sign: true, compact: true })}</Link> : null;
+                      return t ? <Link key={k} href={`/journal/trade?key=${encodeURIComponent(k)}`} className="num rounded-lg border border-line px-2 py-1 text-xs text-text-2 hover:text-text">{t.tradingsymbol} {inr(t.netPnl, { sign: true, compact: true })}</Link> : null;
                     })}
-                    {x.evidence.length > 8 && <span className="px-1 py-1 text-[11px] text-text-3">+{x.evidence.length - 8} more</span>}
+                    {x.evidence.length > 8 && <span className="px-1 py-1 text-xs text-text-3">+{x.evidence.length - 8} more</span>}
                   </div>
                 )}
               </div>
@@ -150,17 +185,27 @@ const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.le
 function Cmp({ k, v }: { k: string; v: React.ReactNode }) {
   return (
     <div>
-      <p className="text-[10.5px] uppercase tracking-wider text-text-3">{k}</p>
-      <div className="mt-1 text-base font-semibold">{v}</div>
+      <dt className="text-sm text-text-3">{k}</dt>
+      <dd className="num mt-0.5 text-base font-semibold">{v}</dd>
     </div>
+  );
+}
+
+function Figure({ i, k, v, sub }: { i: number; k: string; v: string; sub: string }) {
+  return (
+    <section className="card rise max-sm:!p-4" style={{ "--i": i } as React.CSSProperties}>
+      <h2 className="font-semibold leading-snug">{k}</h2>
+      <p className="big num my-1.5 text-[clamp(23px,2.5vw,32px)]">{v}</p>
+      <p className="text-sm text-text-3">{sub}</p>
+    </section>
   );
 }
 
 function BucketTable({ rows }: { rows: Bucket[] }) {
   return (
     <div className="scroll-x px-4 pb-4">
-      <table className="w-full min-w-[460px] text-[12.5px]">
-        <thead className="text-left text-[10.5px] uppercase tracking-wider text-text-3">
+      <table className="w-full min-w-[460px] text-xs">
+        <thead className="text-left text-xs text-text-3">
           <tr>{["", "Trades", "Win rate", "PF", "Avg return", "Avg hold", "Net P&L"].map((h) => <th key={h} className="py-2 pr-3 font-semibold">{h}</th>)}</tr>
         </thead>
         <tbody>
@@ -185,8 +230,8 @@ function StrategyTable({ trades, ws }: { trades: import("@/lib/engine/types").Cl
   const b = breakdowns(trades, ws.tz, ws.weekStart, ws.journal);
   return (
     <div className="scroll-x px-4 pb-4">
-      <table className="w-full min-w-[560px] text-[12.5px]">
-        <thead className="text-left text-[10.5px] uppercase tracking-wider text-text-3">
+      <table className="w-full min-w-[560px] text-xs">
+        <thead className="text-left text-xs text-text-3">
           <tr>{["Strategy", "Trades", "Win rate", "PF", "Avg return", "Avg hold", "Consistency", "Net P&L"].map((h) => <th key={h} className="py-2 pr-3 font-semibold">{h}</th>)}</tr>
         </thead>
         <tbody>

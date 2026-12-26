@@ -135,7 +135,7 @@ export async function rebuildAnalytics(userId: string): Promise<RebuildResult> {
     dedupe: `trade_closed:${t.tradeKey}`,
   }));
   if (fresh.length)
-    notes.push({ type: "missing_journal", title: "Journal details missing", body: `${fresh.length} new trade(s) need entry rationale and a planned stop for strategy verification.`, href: "/journal?filter=unjournaled", dedupe: `missing_journal:${localDate(new Date())}` });
+    notes.push({ type: "missing_journal", title: "Journal details missing", body: `${fresh.length} new trade(s) need entry rationale and a planned stop for strategy verification.`, href: "/trades?filter=unjournaled", dedupe: `missing_journal:${localDate(new Date())}` });
   const [riskRow] = await q`select * from risk_settings where user_id = ${userId}`;
   const risk = rowToRisk(riskRow ?? null);
   const today = localDate(new Date());
