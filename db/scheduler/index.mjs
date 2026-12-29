@@ -1,6 +1,6 @@
 // TRADEOS scheduler (Neon Function). Invoked by Neon schedule triggers:
 //   /sync → calls the protected daily-collection endpoint after market close
-//   /warm → keeps the Render web service awake during trading hours
+//   /warm → pings the app; only needed on hosts that sleep (its trigger is off)
 const APP = process.env.APP_URL;
 const SECRET = process.env.CRON_SECRET;
 

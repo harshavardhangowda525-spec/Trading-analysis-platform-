@@ -30,7 +30,7 @@ export function middleware(req: NextRequest) {
   const isMachine = MACHINE_APIS.some((p) => pathname.startsWith(p));
 
   if (isApi) {
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+    const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
     if (pathname.startsWith("/api/auth/") && pathname !== "/api/auth/logout" && req.method === "POST" && limited(`${ip}:auth`, 20)) return NextResponse.json({ error: "Too many attempts. Wait a minute." }, { status: 429 });
     const heavy = /^\/api\/(coach|import|broker|reports|reviews)/.test(pathname);
     if (limited(`${ip}:${heavy ? "heavy" : "api"}`, heavy ? 30 : 180)) return NextResponse.json({ error: "Too many requests" }, { status: 429 });

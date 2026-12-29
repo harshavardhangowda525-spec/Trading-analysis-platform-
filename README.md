@@ -99,7 +99,7 @@ Without `DATABASE_URL`, the app runs in demo-only mode.
 3. **Postback URL** (optional): `https://<your-domain>/api/broker/zerodha/postback`
 4. Sign in to TRADEOS → **Broker Connections** → paste the app's API key and secret into **Your Kite Connect app** (stored encrypted per user; `KITE_API_KEY`/`KITE_API_SECRET` env vars remain as a server-wide fallback) → **Connect Zerodha**.
 5. Kite logs you out daily (~06:00 IST). The app shows *Reconnection required*, and you reconnect through the official login. OTP is never automated.
-6. Kite's `/orders` and `/trades` only cover **today**, so the daily cron (16:45 IST, Mon–Fri, `vercel.json`) is what builds history. Import Console tradebooks for older trades.
+6. Kite's `/orders` and `/trades` only cover **today**, so the scheduled sync (Mon–Fri, see Deploy) is what builds history. Import Console tradebooks for older trades.
 
 Kite has no read-only scope, so `src/lib/kite/client.ts` enforces an endpoint allowlist, and tests assert that order endpoints are blocked.
 
@@ -141,16 +141,19 @@ E2E smoke test (with the app running; needs `npm i -D playwright && npx playwrig
 BASE_URL=http://localhost:3000 npm run e2e
 ```
 
-## Deploy (Vercel)
+## Deploy (Cloudflare Workers)
 
-The live service is the Vercel project `tradeos`. Functions run in Singapore (`sin1`), next to the database.
+The live service is the Cloudflare Worker `tradeos`. [vinext](https://github.com/cloudflare/vinext) builds the Next.js app for Workers. The settings are in `cloudflare.config.ts` and `vite.config.ts`. The Worker runs next to the database (AWS Singapore).
 
-1. Set these for Production only, so that previews never touch the live database: `NEXT_PUBLIC_APP_URL` (the production URL), `DATABASE_URL`, `TOKEN_ENCRYPTION_KEY`, `CRON_SECRET`, `GROQ_MODEL`. Optional: `GROQ_API_KEY`, `RESEND_API_KEY`, `REPORT_FROM_EMAIL`, and `KITE_API_KEY` / `KITE_API_SECRET` for a server-wide Kite app. Each user can also save their own Kite app on the Zerodha page. Changing `NEXT_PUBLIC_*` or `DATABASE_URL` needs a new build.
-2. Deployment protection must leave the production domain public (Standard Protection). Otherwise Zerodha postbacks and scheduled syncs are blocked.
-3. Point the redirect and postback URLs of the Kite app to the production domain. The Zerodha page shows both.
-4. Daily collection: `vercel.json` registers a cron at 16:45 IST, Mon–Fri. A Neon Function (`scheduler`, source in `db/scheduler/index.mjs`) also calls `/api/cron/sync` at 13:00, 15:50 and 23:00 IST with `CRON_SECRET`. Its `APP_URL` must be the production URL. Runs are deduplicated in the database (10-minute window), and the app also syncs when you open it (throttled).
+1. Build with the live URL, because `NEXT_PUBLIC_*` values are fixed at build time: `NEXT_PUBLIC_APP_URL=https://<host> npm run build:cloudflare`. To build and deploy in one step, use `npm run deploy:cloudflare` (needs `npx cf auth login` or `CLOUDFLARE_API_TOKEN`).
+2. Set these secrets on the Worker: `DATABASE_URL`, `TOKEN_ENCRYPTION_KEY`, `CRON_SECRET`. Optional: `GROQ_API_KEY`, `RESEND_API_KEY`, `REPORT_FROM_EMAIL`, and `KITE_API_KEY` / `KITE_API_SECRET` for a server-wide Kite app. Declare optional ones in `cloudflare.config.ts` too. Each user can also save their own Kite app on the Zerodha page.
+3. Point the redirect and postback URLs of the Kite app to the live host. The Zerodha page shows both.
+4. Daily collection: a Neon Function (`scheduler`, source in `db/scheduler/index.mjs`) calls `/api/cron/sync` at 13:00, 15:50 and 23:00 IST, Mon-Fri, with `CRON_SECRET`. Its `APP_URL` must be the live URL. Runs are deduplicated in the database (10-minute window), and the app also syncs when you open it (throttled).
 5. Changing `TOKEN_ENCRYPTION_KEY` makes saved Kite app secrets, Zerodha sessions and TOTP enrolments unreadable.
 6. Backups: Neon keeps point-in-time history (6 h on the free plan). Raw executions are preserved, so analytics can always be rebuilt.
+7. To test in the Workers runtime locally, put the secrets in `.dev.vars` (ignored by git), then run `npm run build:cloudflare` and `npm run preview:cloudflare`.
+
+`next build` and `next start` still work for any Node host. Automatic Vercel deployments are turned off in `vercel.json`.
 
 ## Security summary
 

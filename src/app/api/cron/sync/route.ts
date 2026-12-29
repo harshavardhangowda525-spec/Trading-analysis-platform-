@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 /**
- * Scheduled daily collection (Vercel Cron, after market close IST).
+ * Scheduled daily collection (called by the Neon scheduler function).
  * Kite's /trades only returns the current day, so this run is what preserves history.
  */
 export async function GET(req: Request) {
