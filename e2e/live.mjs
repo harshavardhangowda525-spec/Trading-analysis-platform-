@@ -133,6 +133,25 @@ try {
     await b.goto(`${base}/`, { waitUntil: "networkidle" });
     assert.ok(!b.url().includes("/login"));
   });
+  await step("change password in Settings: wrong current refused, old one stops working, other devices signed out", async () => {
+    const newer = "E2e-newer-2027y";
+    const ctxC = await browser.newContext(); const c = await ctxC.newPage();
+    await c.goto(`${base}/login`, { waitUntil: "networkidle" });
+    assert.equal((await post(c, "/api/auth/login", { email: users[0], password })).status, 200);
+    assert.equal((await post(a, "/api/auth/password", { current: "nope-nope-1", next: newer })).status, 403);
+    assert.equal((await post(a, "/api/auth/password", { current: password, next: "short" })).status, 400);
+    await a.goto(`${base}/settings`, { waitUntil: "networkidle" });
+    await a.getByLabel("Current password").fill(password); await a.getByLabel("New password").fill(newer);
+    await a.getByRole("button", { name: "Change password" }).click();
+    await a.waitForSelector("text=Password changed.");
+    assert.equal((await api(a, "/api/auth/mfa")).status, 200);
+    assert.equal((await api(c, "/api/auth/mfa")).status, 401);
+    assert.equal((await post(c, "/api/auth/login", { email: users[0], password })).status, 401);
+    assert.equal((await post(c, "/api/auth/login", { email: users[0], password: newer })).status, 200);
+    assert.equal((await post(c, "/api/auth/logout", {})).status, 200);
+    assert.equal((await post(c, "/api/auth/password", { current: newer, next: password })).status, 401);
+    await ctxC.close();
+  });
   await step("wrong password rejected; logout ends session", async () => {
     assert.equal((await post(a, "/api/auth/login", { email: users[0], password: "nope-nope-1" })).status, 401);
     assert.equal((await post(a, "/api/auth/logout", {})).status, 200);

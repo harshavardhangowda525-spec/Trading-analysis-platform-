@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getWorkspace } from "@/lib/data/workspace";
 import { integrationStatus } from "@/lib/env";
 import { db, isDbConfigured } from "@/lib/db";
-import { MfaCard, PreferencesForm, SignOutButton } from "@/components/settings/SettingsForms";
+import { MfaCard, PasswordForm, PreferencesForm, SignOutButton } from "@/components/settings/SettingsForms";
 import { Badge, PageTitle, Panel, PanelHeader, buttonClass } from "@/components/ui/primitives";
 
 export const metadata = { title: "Settings" };
@@ -39,6 +39,12 @@ export default async function SettingsPage() {
           <PanelHeader title="Two-factor authentication" subtitle="Protects access to your financial records" />
           <div className="p-5">{ws.userId ? <MfaCard /> : <p className="text-xs text-text-3">Sign in to enable MFA.</p>}</div>
         </Panel>
+        {ws.userId && (
+          <Panel className="lg:col-span-2">
+            <PanelHeader title="Change password" subtitle="Signs out your other devices" />
+            <div className="max-w-md p-5"><PasswordForm /></div>
+          </Panel>
+        )}
         {ws.userId && (
           <Panel className="lg:col-span-2">
             <PanelHeader title="Preferences" subtitle="Reporting week and timezone drive every calendar bucket" />

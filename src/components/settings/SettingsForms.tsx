@@ -148,6 +148,45 @@ export function MfaCard() {
   );
 }
 
+export function PasswordForm() {
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setMsg(null);
+    try {
+      const res = await fetch("/api/auth/password", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ current, next }) });
+      if (res.ok) {
+        setCurrent("");
+        setNext("");
+        setMsg({ ok: true, text: "Password changed. Other devices have been signed out." });
+      } else setMsg({ ok: false, text: (await res.json().catch(() => ({}))).error ?? "Couldn't change the password. Try again." });
+    } catch {
+      setMsg({ ok: false, text: "No connection. Try again." });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form onSubmit={save} className="space-y-3">
+      <label className="block">
+        <Label>Current password</Label>
+        <Input type="password" autoComplete="current-password" required value={current} onChange={(e) => setCurrent(e.target.value)} />
+      </label>
+      <label className="block">
+        <Label>New password</Label>
+        <Input type="password" autoComplete="new-password" required minLength={10} value={next} onChange={(e) => setNext(e.target.value)} />
+      </label>
+      <p className="text-xs text-text-3">At least 10 characters, with letters and a number.</p>
+      <Button type="submit" variant="primary" disabled={busy}>{busy && <Loader2 className="size-4 animate-spin" />}Change password</Button>
+      {msg && <p className={`text-sm ${msg.ok ? "text-text-2" : "text-neg"}`} role="status">{msg.text}</p>}
+    </form>
+  );
+}
+
 export function SignOutButton() {
   const router = useRouter();
   return (
